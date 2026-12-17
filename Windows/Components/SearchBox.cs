@@ -21,28 +21,28 @@ public sealed class SearchBox(string hint)
     public void Draw()
     {
         ImGui.SetNextItemWidth(UnscaledWidth * ImGuiHelpers.GlobalScale);
-        DrawInput();
+        this.DrawInput();
     }
 
     public void DrawFullWidth()
     {
         ImGui.SetNextItemWidth(FullWidth);
-        DrawInput();
+        this.DrawInput();
     }
 
     public void Clear()
     {
-        text = string.Empty;
+        this.text = string.Empty;
     }
 
     public bool Matches(Glamour glamour)
     {
-        return glamour.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase);
+        return glamour.Name.Contains(this.text.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     private void DrawInput()
     {
-        ImGui.InputTextWithHint("##search", hint, ref text, MaxLength);
+        ImGui.InputTextWithHint("##search", hint, ref this.text, MaxLength);
     }
 
     #endregion

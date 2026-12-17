@@ -19,11 +19,11 @@ public class Outfit
         switch (slot)
         {
             case BardingSlot.Head:
-                return Head;
+                return this.Head;
             case BardingSlot.Body:
-                return Body;
+                return this.Body;
             case BardingSlot.Legs:
-                return Legs;
+                return this.Legs;
             default:
                 throw new ArgumentOutOfRangeException(nameof(slot));
         }
@@ -31,16 +31,16 @@ public class Outfit
 
     public bool HasSamePieces(Outfit other)
     {
-        return Head == other.Head &&
-               Body == other.Body &&
-               Legs == other.Legs;
+        return this.Head == other.Head &&
+               this.Body == other.Body &&
+               this.Legs == other.Legs;
     }
 
     public void CopyPiecesFrom(Outfit other)
     {
-        Head = other.Head;
-        Body = other.Body;
-        Legs = other.Legs;
+        this.Head = other.Head;
+        this.Body = other.Body;
+        this.Legs = other.Legs;
     }
 
     #endregion

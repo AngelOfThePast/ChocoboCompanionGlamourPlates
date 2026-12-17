@@ -40,9 +40,9 @@ public static unsafe class Chocobo
         return UIState.Instance()->Buddy.CompanionInfo.IsBuddyEquipUnlocked(barding);
     }
 
-    public static bool IsInGrandCompany(uint grandCompany)
+    public static bool IsInGrandCompany(uint grand_company)
     {
-        return PlayerState.Instance()->GrandCompany == grandCompany;
+        return PlayerState.Instance()->GrandCompany == grand_company;
     }
 
     #endregion

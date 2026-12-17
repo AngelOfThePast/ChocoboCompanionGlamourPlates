@@ -43,39 +43,39 @@ public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPa
             ImGui.PushID(plate.Id.ToString());
 
             var number = plate.Number;
-            if (plate.Id == editedPlateId)
+            if (plate.Id == this.editedPlateId)
             {
-                number = editedNumber;
+                number = this.editedNumber;
             }
 
             ImGui.SetNextItemWidth(NumberInputWidth * ImGuiHelpers.GlobalScale);
             if (ImGui.InputInt("##number", ref number, 0))
             {
-                editedPlateId = plate.Id;
-                editedNumber = number;
+                this.editedPlateId = plate.Id;
+                this.editedNumber = number;
             }
 
             if (ImGui.IsItemDeactivated() &&
-                plate.Id == editedPlateId)
+                plate.Id == this.editedPlateId)
             {
-                editedPlateId = null;
-                if (editedNumber >= 1 &&
-                    editedNumber != plate.Number)
+                this.editedPlateId = null;
+                if (this.editedNumber >= 1 &&
+                    this.editedNumber != plate.Number)
                 {
-                    configuration.SwapPlateNumber(plate, editedNumber);
+                    configuration.SwapPlateNumber(plate, this.editedNumber);
                 }
             }
 
             ImGui.SameLine();
-            plateEditor.DrawRenameButton(plate);
+            this.plateEditor.DrawRenameButton(plate);
 
             ImGui.SameLine();
-            plateEditor.DrawDeleteButton(plate);
+            this.plateEditor.DrawDeleteButton(plate);
 
             ImGui.SameLine();
-            if (plateEditor.IsRenaming(plate))
+            if (this.plateEditor.IsRenaming(plate))
             {
-                plateEditor.DrawNameInput();
+                this.plateEditor.DrawNameInput();
             }
             else
             {

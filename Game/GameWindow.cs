@@ -4,20 +4,20 @@ using Dalamud.Plugin.Services;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public class GameWindow(IGameGui gameGui, string addonName)
+public class GameWindow(IGameGui game_gui, string addon_name)
 {
     #region Properties
 
-    public AtkUnitBasePtr Addon => gameGui.GetAddonByName(addonName);
+    public AtkUnitBasePtr Addon => game_gui.GetAddonByName(addon_name);
 
-    public bool IsOpen => !Addon.IsNull &&
-                          Addon.IsVisible;
+    public bool IsOpen => !this.Addon.IsNull &&
+                          this.Addon.IsVisible;
 
-    public Vector2 Position => Addon.Position;
+    public Vector2 Position => this.Addon.Position;
 
-    public Vector2 Size => new(Addon.ScaledWidth, Addon.ScaledHeight);
+    public Vector2 Size => new(this.Addon.ScaledWidth, this.Addon.ScaledHeight);
 
-    public Vector2 TopRight => Position + new Vector2(Size.X, 0);
+    public Vector2 TopRight => this.Position + new Vector2(this.Size.X, 0);
 
     #endregion
 }

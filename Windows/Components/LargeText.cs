@@ -17,9 +17,9 @@ public sealed class LargeText : IDisposable
 
     #region Constructors
 
-    public LargeText(IDalamudPluginInterface pluginInterface)
+    public LargeText(IDalamudPluginInterface plugin_interface)
     {
-        font = pluginInterface.UiBuilder.FontAtlas.NewDelegateFontHandle(BuildFont);
+        this.font = plugin_interface.UiBuilder.FontAtlas.NewDelegateFontHandle(BuildFont);
     }
 
     #endregion
@@ -28,12 +28,12 @@ public sealed class LargeText : IDisposable
 
     public void Dispose()
     {
-        font.Dispose();
+        this.font.Dispose();
     }
 
     public void Draw(string text)
     {
-        using (font.Push())
+        using (this.font.Push())
         {
             ImGui.TextUnformatted(text);
         }

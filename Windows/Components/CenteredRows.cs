@@ -25,15 +25,15 @@ public sealed class CenteredRows
 
     public void StartFrame()
     {
-        WidestRow = widestRowSoFar;
-        widestRowSoFar = 0;
+        this.WidestRow = this.widestRowSoFar;
+        this.widestRowSoFar = 0;
     }
 
     public void StartRow(string id)
     {
-        currentRow = ImGui.GetID(id);
-        var rowWidth = rowWidths.GetValueOrDefault(currentRow, WidestRow);
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(MathF.Max(0, WidestRow - rowWidth) / 2));
+        this.currentRow = ImGui.GetID(id);
+        var rowWidth = this.rowWidths.GetValueOrDefault(this.currentRow, this.WidestRow);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(MathF.Max(0, this.WidestRow - rowWidth) / 2));
         ImGui.BeginGroup();
     }
 
@@ -41,8 +41,8 @@ public sealed class CenteredRows
     {
         ImGui.EndGroup();
         var rowWidth = ImGui.GetItemRectSize().X;
-        rowWidths[currentRow] = rowWidth;
-        widestRowSoFar = MathF.Max(widestRowSoFar, rowWidth);
+        this.rowWidths[this.currentRow] = rowWidth;
+        this.widestRowSoFar = MathF.Max(this.widestRowSoFar, rowWidth);
     }
 
     #endregion

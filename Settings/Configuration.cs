@@ -28,50 +28,50 @@ public sealed class Configuration : IPluginConfiguration
 
     #region Methods
 
-    public static Configuration Load(IDalamudPluginInterface pluginInterface)
+    public static Configuration Load(IDalamudPluginInterface plugin_interface)
     {
-        if (pluginInterface.GetPluginConfig() is not Configuration configuration)
+        if (plugin_interface.GetPluginConfig() is not Configuration configuration)
         {
             configuration = new Configuration();
         }
 
-        configuration.pluginInterface = pluginInterface;
+        configuration.pluginInterface = plugin_interface;
         configuration.CloseNumberGaps();
         return configuration;
     }
 
     public void Save()
     {
-        pluginInterface?.SavePluginConfig(this);
+        this.pluginInterface?.SavePluginConfig(this);
     }
 
     public GlamourPlate AddPlate(Outfit pieces)
     {
-        return AddPlate(pieces, GlamourPlate.DefaultNameFor(FindNextPlateNumber()));
+        return this.AddPlate(pieces, GlamourPlate.DefaultNameFor(this.FindNextPlateNumber()));
     }
 
     public GlamourPlate AddPlate(Outfit pieces, string name)
     {
         var plate = new GlamourPlate();
-        plate.Number = FindNextPlateNumber();
+        plate.Number = this.FindNextPlateNumber();
         plate.Name = name;
         plate.CopyPiecesFrom(pieces);
-        Plates.Add(plate);
-        Save();
+        this.Plates.Add(plate);
+        this.Save();
         return plate;
     }
 
     public void RemovePlate(GlamourPlate plate)
     {
-        Plates.Remove(plate);
-        CloseNumberGaps();
-        Save();
+        this.Plates.Remove(plate);
+        this.CloseNumberGaps();
+        this.Save();
     }
 
-    public void SwapPlateNumber(GlamourPlate plate, int newNumber)
+    public void SwapPlateNumber(GlamourPlate plate, int new_number)
     {
-        var allowedNumber = Math.Clamp(newNumber, 1, Plates.Count);
-        var plateToSwapWith = Plates.Find(p => p.Number == allowedNumber);
+        var allowedNumber = Math.Clamp(new_number, 1, this.Plates.Count);
+        var plateToSwapWith = this.Plates.Find(p => p.Number == allowedNumber);
         if (plateToSwapWith == null)
         {
             return;
@@ -80,19 +80,19 @@ public sealed class Configuration : IPluginConfiguration
         var oldNumber = plate.Number;
         plate.ChangeNumber(allowedNumber);
         plateToSwapWith.ChangeNumber(oldNumber);
-        Save();
+        this.Save();
     }
 
     private int FindNextPlateNumber()
     {
-        return Plates.Count + 1;
+        return this.Plates.Count + 1;
     }
 
     private void CloseNumberGaps()
     {
         var number = 1;
-        foreach (var plate in Plates.OrderBy(p => p.Number)
-                                    .ToList())
+        foreach (var plate in this.Plates.OrderBy(p => p.Number)
+                                         .ToList())
         {
             plate.ChangeNumber(number);
             number++;

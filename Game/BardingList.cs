@@ -28,10 +28,10 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     #region Constructors
 
-    public BardingList(IGameGui gameGui, IAgentLifecycle agentLifecycle) : base(gameGui, AddonName)
+    public BardingList(IGameGui game_gui, IAgentLifecycle agent_lifecycle) : base(game_gui, AddonName)
     {
-        this.agentLifecycle = agentLifecycle;
-        agentLifecycle.RegisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, OnCompanionWindowEvent);
+        this.agentLifecycle = agent_lifecycle;
+        agent_lifecycle.RegisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, this.OnCompanionWindowEvent);
     }
 
     #endregion
@@ -40,7 +40,7 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     public void Dispose()
     {
-        agentLifecycle.UnregisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, OnCompanionWindowEvent);
+        this.agentLifecycle.UnregisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, this.OnCompanionWindowEvent);
     }
 
     public void PutOnPieceFrom(Outfit outfit, BardingSlot slot)
@@ -55,17 +55,17 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
         if (piece == Chocobo.NoBarding)
         {
             // The game takes a piece off when the piece being worn is picked again.
-            Pick(slot, wornPiece);
+            this.Pick(slot, wornPiece);
         }
         else
         {
-            Pick(slot, piece);
+            this.Pick(slot, piece);
         }
     }
 
     private void Pick(BardingSlot slot, byte barding)
     {
-        if (!IsOpen)
+        if (!this.IsOpen)
         {
             return;
         }
@@ -74,7 +74,7 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
         values[0].SetInt(PickBardingEvent);
         values[1].SetInt((int)slot);
         values[2].SetInt(barding);
-        ((AtkUnitBase*)Addon.Address)->FireCallback(PickBardingValueCount, values, true);
+        ((AtkUnitBase*)this.Addon.Address)->FireCallback(PickBardingValueCount, values, true);
     }
 
     private void OnCompanionWindowEvent(AgentEvent type, AgentArgs args)
@@ -94,7 +94,7 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
         var slot = (BardingSlot)values[1].Int;
         if (Enum.IsDefined(slot))
         {
-            OpenSlot = slot;
+            this.OpenSlot = slot;
         }
     }
 

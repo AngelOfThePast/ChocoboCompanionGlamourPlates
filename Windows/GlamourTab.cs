@@ -31,10 +31,10 @@ public abstract class GlamourTab
 
     #region Constructors
 
-    protected GlamourTab(PieceIcons pieceIcons, LargeText largeText)
+    protected GlamourTab(PieceIcons piece_icons, LargeText large_text)
     {
-        this.pieceIcons = pieceIcons;
-        this.largeText = largeText;
+        this.pieceIcons = piece_icons;
+        this.largeText = large_text;
     }
 
     #endregion
@@ -43,25 +43,25 @@ public abstract class GlamourTab
 
     public void Draw()
     {
-        if (!ImGui.BeginTabItem(Title))
+        if (!ImGui.BeginTabItem(this.Title))
         {
             return;
         }
 
-        CenteredRows.StartFrame();
-        CenteredRows.StartRow("toolbar");
-        SearchBox.Draw();
+        this.CenteredRows.StartFrame();
+        this.CenteredRows.StartRow("toolbar");
+        this.SearchBox.Draw();
         ImGui.SameLine();
-        DrawToolbarButtons();
-        CenteredRows.EndRow();
+        this.DrawToolbarButtons();
+        this.CenteredRows.EndRow();
         ImGui.Separator();
 
-        if (scrollArea.Start(CenteredRows.WidestRow))
+        if (this.scrollArea.Start(this.CenteredRows.WidestRow))
         {
-            DrawGlamours();
+            this.DrawGlamours();
         }
 
-        scrollArea.End();
+        this.scrollArea.End();
         ImGui.EndTabItem();
     }
 
@@ -78,7 +78,7 @@ public abstract class GlamourTab
 
     protected virtual void DrawName(Glamour glamour)
     {
-        largeText.Draw(glamour.Name);
+        this.largeText.Draw(glamour.Name);
     }
 
     protected virtual void DrawPieceLabel(Glamour glamour, BardingSlot slot)
@@ -88,18 +88,18 @@ public abstract class GlamourTab
 
     private void DrawGlamours()
     {
-        var glamours = FindGlamours();
+        var glamours = this.FindGlamours();
         if (glamours.Count == 0)
         {
-            DrawMessage(EmptyMessage);
+            this.DrawMessage(this.EmptyMessage);
             return;
         }
 
-        var matchingGlamours = glamours.Where(SearchBox.Matches)
+        var matchingGlamours = glamours.Where(this.SearchBox.Matches)
                                        .ToList();
         if (matchingGlamours.Count == 0)
         {
-            DrawMessage("Nothing matches your search.");
+            this.DrawMessage("Nothing matches your search.");
             return;
         }
 
@@ -112,24 +112,24 @@ public abstract class GlamourTab
 
             ImGui.PushID(glamour.Id.ToString());
             ImGui.Spacing();
-            ImGui.BeginDisabled(IsGreyedOut(glamour));
+            ImGui.BeginDisabled(this.IsGreyedOut(glamour));
 
-            CenteredRows.StartRow("name");
-            DrawName(glamour);
-            CenteredRows.EndRow();
+            this.CenteredRows.StartRow("name");
+            this.DrawName(glamour);
+            this.CenteredRows.EndRow();
 
-            CenteredRows.StartRow("pieces");
+            this.CenteredRows.StartRow("pieces");
             foreach (var slot in Enum.GetValues<BardingSlot>())
             {
-                pieceIcons.StartPiece(slot);
-                DrawPieceLabel(glamour, slot);
-                pieceIcons.EndPieceWithIcon(glamour, slot);
+                this.pieceIcons.StartPiece(slot);
+                this.DrawPieceLabel(glamour, slot);
+                this.pieceIcons.EndPieceWithIcon(glamour, slot);
             }
 
-            CenteredRows.EndRow();
+            this.CenteredRows.EndRow();
 
             ImGui.EndDisabled();
-            DrawButtons(glamour);
+            this.DrawButtons(glamour);
             ImGui.Spacing();
             ImGui.PopID();
         }
@@ -137,9 +137,9 @@ public abstract class GlamourTab
 
     private void DrawMessage(string message)
     {
-        CenteredRows.StartRow("message");
+        this.CenteredRows.StartRow("message");
         ImGui.TextDisabled(message);
-        CenteredRows.EndRow();
+        this.CenteredRows.EndRow();
     }
 
     #endregion

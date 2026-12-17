@@ -3,7 +3,7 @@ using Dalamud.Bindings.ImGui;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog bardingCatalog) : SettingsPage
+public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog barding_catalog) : SettingsPage
 {
     #region Fields
 
@@ -40,12 +40,12 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
 
         ImGui.Separator();
         ImGui.TextUnformatted("Hide specific sets");
-        searchBox.DrawFullWidth();
+        this.searchBox.DrawFullWidth();
         if (ImGui.BeginChild("sets"))
         {
-            foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder)
-                                              .Where(s => Chocobo.OwnsAllPieces(s) &&
-                                                          searchBox.Matches(s)))
+            foreach (var set in barding_catalog.GetFullSets(configuration.SetSortOrder)
+                                               .Where(s => Chocobo.OwnsAllPieces(s) &&
+                                                           this.searchBox.Matches(s)))
             {
                 var isHidden = configuration.HiddenSetIds.Contains(set.Id);
                 if (ImGui.Checkbox($"{set.Name}##{set.Id}", ref isHidden))

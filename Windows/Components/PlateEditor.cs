@@ -21,46 +21,46 @@ public sealed class PlateEditor(Configuration configuration)
 
     public bool IsRenaming(Glamour glamour)
     {
-        return glamour == renamingPlate;
+        return glamour == this.renamingPlate;
     }
 
     public void DrawNameInput()
     {
-        if (renamingPlate == null)
+        if (this.renamingPlate == null)
         {
             return;
         }
 
-        if (shouldFocusNameInput)
+        if (this.shouldFocusNameInput)
         {
             ImGui.SetKeyboardFocusHere();
-            shouldFocusNameInput = false;
+            this.shouldFocusNameInput = false;
         }
 
         ImGui.SetNextItemWidth(NameInputWidth * ImGuiHelpers.GlobalScale);
-        ImGui.InputText("##rename", ref renameText, MaxNameLength);
+        ImGui.InputText("##rename", ref this.renameText, MaxNameLength);
         if (!ImGui.IsItemDeactivated())
         {
             return;
         }
 
-        var newName = renameText.Trim();
+        var newName = this.renameText.Trim();
         if (newName.Length > 0)
         {
-            renamingPlate.Name = newName;
+            this.renamingPlate.Name = newName;
             configuration.Save();
         }
 
-        renamingPlate = null;
+        this.renamingPlate = null;
     }
 
     public void DrawRenameButton(GlamourPlate plate)
     {
         if (Buttons.DrawIcon(FontAwesomeIcon.PencilAlt, "Rename this plate"))
         {
-            renamingPlate = plate;
-            renameText = plate.Name;
-            shouldFocusNameInput = true;
+            this.renamingPlate = plate;
+            this.renameText = plate.Name;
+            this.shouldFocusNameInput = true;
         }
     }
 

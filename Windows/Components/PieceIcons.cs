@@ -7,7 +7,7 @@ using Dalamud.Plugin.Services;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider textureProvider)
+public sealed class PieceIcons(BardingCatalog barding_catalog, ITextureProvider texture_provider)
 {
     #region Fields
 
@@ -31,11 +31,11 @@ public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider t
     public void EndPieceWithIcon(Outfit outfit, BardingSlot slot)
     {
         var barding = outfit.PieceFor(slot);
-        var icon = bardingCatalog.IconOf(barding, slot);
+        var icon = barding_catalog.IconOf(barding, slot);
         var size = new Vector2(GetIconSize());
         if (icon != 0)
         {
-            ImGui.Image(textureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty().Handle, size);
+            ImGui.Image(texture_provider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty().Handle, size);
         }
         else
         {
@@ -43,7 +43,7 @@ public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider t
             ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), ImGui.GetColorU32(ImGuiCol.Border));
         }
 
-        Tooltip.ShowOnHover(bardingCatalog.NameOf(barding));
+        Tooltip.ShowOnHover(barding_catalog.NameOf(barding));
         ImGui.EndGroup();
     }
 

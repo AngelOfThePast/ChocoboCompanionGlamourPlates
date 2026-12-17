@@ -18,24 +18,24 @@ public sealed class ScrollArea
 
     #region Methods
 
-    public bool Start(float contentWidth)
+    public bool Start(float content_width)
     {
         var maxHeight = UnscaledMaxHeight * ImGuiHelpers.GlobalScale;
-        var width = contentWidth;
-        if (contentHeight > maxHeight)
+        var width = content_width;
+        if (this.contentHeight > maxHeight)
         {
             width += ImGui.GetStyle().ScrollbarSize;
         }
 
-        isVisible = ImGui.BeginChild("list", new Vector2(MathF.Max(1, width), MathF.Max(1, MathF.Min(contentHeight, maxHeight))));
-        return isVisible;
+        this.isVisible = ImGui.BeginChild("list", new Vector2(MathF.Max(1, width), MathF.Max(1, MathF.Min(this.contentHeight, maxHeight))));
+        return this.isVisible;
     }
 
     public void End()
     {
-        if (isVisible)
+        if (this.isVisible)
         {
-            contentHeight = ImGui.GetCursorPosY();
+            this.contentHeight = ImGui.GetCursorPosY();
         }
 
         ImGui.EndChild();

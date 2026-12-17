@@ -14,7 +14,7 @@ public sealed class GlamourPlate : Glamour
 
     public GlamourPlate()
     {
-        Id = Guid.NewGuid();
+        this.Id = Guid.NewGuid();
     }
 
     #endregion
@@ -28,11 +28,11 @@ public sealed class GlamourPlate : Glamour
 
     public void ChangeNumber(int number)
     {
-        var hasDefaultName = Name == DefaultNameFor(Number);
-        Number = number;
+        var hasDefaultName = this.Name == DefaultNameFor(this.Number);
+        this.Number = number;
         if (hasDefaultName)
         {
-            Name = DefaultNameFor(number);
+            this.Name = DefaultNameFor(number);
         }
     }
 

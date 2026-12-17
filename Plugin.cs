@@ -23,24 +23,24 @@ public sealed class Plugin : IDalamudPlugin
 
     #region Constructors
 
-    public Plugin(IDalamudPluginInterface pluginInterface, IGameGui gameGui, IDataManager dataManager, IAgentLifecycle agentLifecycle, ITextureProvider textureProvider, ICommandManager commandManager)
+    public Plugin(IDalamudPluginInterface plugin_interface, IGameGui game_gui, IDataManager data_manager, IAgentLifecycle agent_lifecycle, ITextureProvider texture_provider, ICommandManager command_manager)
     {
-        this.pluginInterface = pluginInterface;
-        this.commandManager = commandManager;
-        var configuration = Configuration.Load(pluginInterface);
-        var bardingCatalog = new BardingCatalog(dataManager);
+        this.pluginInterface = plugin_interface;
+        this.commandManager = command_manager;
+        var configuration = Configuration.Load(plugin_interface);
+        var bardingCatalog = new BardingCatalog(data_manager);
         var glamourSelection = new GlamourSelection(configuration, bardingCatalog);
-        bardingList = new BardingList(gameGui, agentLifecycle);
-        settingsWindow = new SettingsWindow(configuration, bardingCatalog);
-        largeText = new LargeText(pluginInterface);
-        var pieceIcons = new PieceIcons(bardingCatalog, textureProvider);
-        windowSystem.AddWindow(new MainWindow(new GameWindow(gameGui, "Buddy"), bardingList, configuration, new PlatesTab(configuration, settingsWindow, glamourSelection, bardingCatalog, pieceIcons, largeText), new SetsTab(configuration, settingsWindow, glamourSelection, bardingCatalog, pieceIcons, largeText)));
-        windowSystem.AddWindow(settingsWindow);
-        windowSystem.AddWindow(new ApplyButton(bardingList, glamourSelection, bardingCatalog));
-        pluginInterface.UiBuilder.Draw += windowSystem.Draw;
-        pluginInterface.UiBuilder.OpenConfigUi += settingsWindow.Toggle;
-        commandManager.AddHandler(SettingsCommand, new CommandInfo(OnSettingsCommand) { HelpMessage = "Opens the settings for sorting and hiding." });
-        commandManager.AddHandler(ShortSettingsCommand, new CommandInfo(OnSettingsCommand) { HelpMessage = $"Same as {SettingsCommand}." });
+        this.bardingList = new BardingList(game_gui, agent_lifecycle);
+        this.settingsWindow = new SettingsWindow(configuration, bardingCatalog);
+        this.largeText = new LargeText(plugin_interface);
+        var pieceIcons = new PieceIcons(bardingCatalog, texture_provider);
+        this.windowSystem.AddWindow(new MainWindow(new GameWindow(game_gui, "Buddy"), this.bardingList, configuration, new PlatesTab(configuration, this.settingsWindow, glamourSelection, bardingCatalog, pieceIcons, this.largeText), new SetsTab(configuration, this.settingsWindow, glamourSelection, bardingCatalog, pieceIcons, this.largeText)));
+        this.windowSystem.AddWindow(this.settingsWindow);
+        this.windowSystem.AddWindow(new ApplyButton(this.bardingList, glamourSelection, bardingCatalog));
+        plugin_interface.UiBuilder.Draw += this.windowSystem.Draw;
+        plugin_interface.UiBuilder.OpenConfigUi += this.settingsWindow.Toggle;
+        command_manager.AddHandler(SettingsCommand, new CommandInfo(this.OnSettingsCommand) { HelpMessage = "Opens the settings for sorting and hiding." });
+        command_manager.AddHandler(ShortSettingsCommand, new CommandInfo(this.OnSettingsCommand) { HelpMessage = $"Same as {SettingsCommand}." });
     }
 
     #endregion
@@ -49,18 +49,18 @@ public sealed class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
-        commandManager.RemoveHandler(SettingsCommand);
-        commandManager.RemoveHandler(ShortSettingsCommand);
-        pluginInterface.UiBuilder.Draw -= windowSystem.Draw;
-        pluginInterface.UiBuilder.OpenConfigUi -= settingsWindow.Toggle;
-        windowSystem.RemoveAllWindows();
-        largeText.Dispose();
-        bardingList.Dispose();
+        this.commandManager.RemoveHandler(SettingsCommand);
+        this.commandManager.RemoveHandler(ShortSettingsCommand);
+        this.pluginInterface.UiBuilder.Draw -= this.windowSystem.Draw;
+        this.pluginInterface.UiBuilder.OpenConfigUi -= this.settingsWindow.Toggle;
+        this.windowSystem.RemoveAllWindows();
+        this.largeText.Dispose();
+        this.bardingList.Dispose();
     }
 
     private void OnSettingsCommand(string command, string arguments)
     {
-        settingsWindow.Toggle();
+        this.settingsWindow.Toggle();
     }
 
     #endregion

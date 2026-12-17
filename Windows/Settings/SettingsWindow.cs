@@ -20,11 +20,11 @@ public sealed class SettingsWindow : Window
 
     #region Constructors
 
-    public SettingsWindow(Configuration configuration, BardingCatalog bardingCatalog) : base("Chocobo Glamour Plate Settings", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
+    public SettingsWindow(Configuration configuration, BardingCatalog barding_catalog) : base("Chocobo Glamour Plate Settings", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
     {
-        platesPage = new PlatesSettingsPage(configuration);
-        setsPage = new SetsSettingsPage(configuration, bardingCatalog);
-        openPage = platesPage;
+        this.platesPage = new PlatesSettingsPage(configuration);
+        this.setsPage = new SetsSettingsPage(configuration, barding_catalog);
+        this.openPage = this.platesPage;
     }
 
     #endregion
@@ -33,22 +33,22 @@ public sealed class SettingsWindow : Window
 
     public void OpenPlates()
     {
-        openPage = platesPage;
-        IsOpen = true;
+        this.openPage = this.platesPage;
+        this.IsOpen = true;
     }
 
     public void OpenSets()
     {
-        openPage = setsPage;
-        IsOpen = true;
+        this.openPage = this.setsPage;
+        this.IsOpen = true;
     }
 
     public override void Draw()
     {
         if (ImGui.BeginChild("sidebar", SidebarSize * ImGuiHelpers.GlobalScale, true))
         {
-            DrawSidebarEntry(platesPage);
-            DrawSidebarEntry(setsPage);
+            this.DrawSidebarEntry(this.platesPage);
+            this.DrawSidebarEntry(this.setsPage);
         }
 
         ImGui.EndChild();
@@ -56,7 +56,7 @@ public sealed class SettingsWindow : Window
 
         if (ImGui.BeginChild("page", PageSize * ImGuiHelpers.GlobalScale, true))
         {
-            openPage.Draw();
+            this.openPage.Draw();
         }
 
         ImGui.EndChild();
@@ -64,9 +64,9 @@ public sealed class SettingsWindow : Window
 
     private void DrawSidebarEntry(SettingsPage page)
     {
-        if (ImGui.Selectable(page.Title, page == openPage))
+        if (ImGui.Selectable(page.Title, page == this.openPage))
         {
-            openPage = page;
+            this.openPage = page;
         }
     }
 

@@ -23,13 +23,13 @@ public sealed class BardingCatalog
 
     #region Constructors
 
-    public BardingCatalog(IDataManager dataManager)
+    public BardingCatalog(IDataManager data_manager)
     {
-        bardings = dataManager.GetExcelSheet<BuddyEquip>();
-        foreach (var barding in bardings.Where(b => b.RowId != Chocobo.NoBarding &&
-                                                    b.RowId <= byte.MaxValue &&
-                                                    !b.Name.IsEmpty)
-                                        .OrderBy(b => b.Order))
+        this.bardings = data_manager.GetExcelSheet<BuddyEquip>();
+        foreach (var barding in this.bardings.Where(b => b.RowId != Chocobo.NoBarding &&
+                                                         b.RowId <= byte.MaxValue &&
+                                                         !b.Name.IsEmpty)
+                                             .OrderBy(b => b.Order))
         {
             var id = (byte)barding.RowId;
             var set = new BardingSet(id, barding.Name.ExtractText());
@@ -48,7 +48,7 @@ public sealed class BardingCatalog
                 set.Legs = id;
             }
 
-            FullSets.Add(set);
+            this.FullSets.Add(set);
         }
     }
 
@@ -56,19 +56,19 @@ public sealed class BardingCatalog
 
     #region Methods
 
-    public IEnumerable<BardingSet> GetFullSets(SetSortOrder sortOrder)
+    public IEnumerable<BardingSet> GetFullSets(SetSortOrder sort_order)
     {
-        if (sortOrder == SetSortOrder.Alphabetical)
+        if (sort_order == SetSortOrder.Alphabetical)
         {
-            return FullSets.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase);
+            return this.FullSets.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase);
         }
 
-        return FullSets;
+        return this.FullSets;
     }
 
-    public string NameOf(byte bardingId)
+    public string NameOf(byte barding_id)
     {
-        if (!bardings.TryGetRow(bardingId, out var barding) ||
+        if (!this.bardings.TryGetRow(barding_id, out var barding) ||
             barding.Name.IsEmpty)
         {
             return "None";
@@ -77,9 +77,9 @@ public sealed class BardingCatalog
         return barding.Name.ExtractText();
     }
 
-    public uint IconOf(byte bardingId, BardingSlot slot)
+    public uint IconOf(byte barding_id, BardingSlot slot)
     {
-        if (!bardings.TryGetRow(bardingId, out var barding))
+        if (!this.bardings.TryGetRow(barding_id, out var barding))
         {
             return 0;
         }
@@ -101,7 +101,7 @@ public sealed class BardingCatalog
     {
         foreach (var slot in Enum.GetValues<BardingSlot>())
         {
-            var reason = FindReasonNotWearable(outfit.PieceFor(slot));
+            var reason = this.FindReasonNotWearable(outfit.PieceFor(slot));
             if (reason != null)
             {
                 return reason;
@@ -111,14 +111,14 @@ public sealed class BardingCatalog
         return null;
     }
 
-    public string? FindReasonNotWearable(byte bardingId)
+    public string? FindReasonNotWearable(byte barding_id)
     {
-        if (!Chocobo.Owns(bardingId))
+        if (!Chocobo.Owns(barding_id))
         {
-            return $"This character doesn't own {NameOf(bardingId)}";
+            return $"This character doesn't own {this.NameOf(barding_id)}";
         }
 
-        if (!bardings.TryGetRow(bardingId, out var barding))
+        if (!this.bardings.TryGetRow(barding_id, out var barding))
         {
             return null;
         }
@@ -130,7 +130,7 @@ public sealed class BardingCatalog
             return null;
         }
 
-        return $"{NameOf(bardingId)} is only for this Grand Company: {grandCompany.Value.Name.ExtractText()}";
+        return $"{this.NameOf(barding_id)} is only for this Grand Company: {grandCompany.Value.Name.ExtractText()}";
     }
 
     #endregion

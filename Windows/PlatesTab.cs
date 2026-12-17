@@ -31,13 +31,13 @@ public sealed class PlatesTab : GlamourTab
 
     #region Constructors
 
-    public PlatesTab(Configuration configuration, SettingsWindow settingsWindow, GlamourSelection glamourSelection, BardingCatalog bardingCatalog, PieceIcons pieceIcons, LargeText largeText) : base(pieceIcons, largeText)
+    public PlatesTab(Configuration configuration, SettingsWindow settings_window, GlamourSelection glamour_selection, BardingCatalog barding_catalog, PieceIcons piece_icons, LargeText large_text) : base(piece_icons, large_text)
     {
         this.configuration = configuration;
-        this.settingsWindow = settingsWindow;
-        this.glamourSelection = glamourSelection;
-        this.bardingCatalog = bardingCatalog;
-        plateEditor = new PlateEditor(configuration);
+        this.settingsWindow = settings_window;
+        this.glamourSelection = glamour_selection;
+        this.bardingCatalog = barding_catalog;
+        this.plateEditor = new PlateEditor(configuration);
     }
 
     #endregion
@@ -47,19 +47,19 @@ public sealed class PlatesTab : GlamourTab
     protected override IReadOnlyList<Glamour> FindGlamours()
     {
         var glamours = new List<Glamour>();
-        var current = glamourSelection.FindCurrent();
+        var current = this.glamourSelection.FindCurrent();
         if (current != null)
         {
             glamours.Add(current);
         }
 
-        var plates = configuration.Plates.OrderBy(p => p.Number);
-        if (configuration.PlateSortOrder == PlateSortOrder.Alphabetical)
+        var plates = this.configuration.Plates.OrderBy(p => p.Number);
+        if (this.configuration.PlateSortOrder == PlateSortOrder.Alphabetical)
         {
-            plates = configuration.Plates.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase);
+            plates = this.configuration.Plates.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase);
         }
 
-        glamours.AddRange(plates.Where(p => !glamourSelection.IsCurrent(p)));
+        glamours.AddRange(plates.Where(p => !this.glamourSelection.IsCurrent(p)));
         return glamours;
     }
 
@@ -67,22 +67,22 @@ public sealed class PlatesTab : GlamourTab
     {
         if (Buttons.DrawIcon(FontAwesomeIcon.Plus, "Save what your chocobo is wearing as a new plate"))
         {
-            configuration.AddPlate(Chocobo.ReadWornBarding());
-            SearchBox.Clear();
+            this.configuration.AddPlate(Chocobo.ReadWornBarding());
+            this.SearchBox.Clear();
         }
 
         ImGui.SameLine();
         if (Buttons.DrawIcon(FontAwesomeIcon.Cog, "Sort or renumber plates"))
         {
-            settingsWindow.OpenPlates();
+            this.settingsWindow.OpenPlates();
         }
     }
 
     protected override void DrawName(Glamour glamour)
     {
-        if (plateEditor.IsRenaming(glamour))
+        if (this.plateEditor.IsRenaming(glamour))
         {
-            plateEditor.DrawNameInput();
+            this.plateEditor.DrawNameInput();
         }
         else
         {
@@ -92,7 +92,7 @@ public sealed class PlatesTab : GlamourTab
 
     protected override void DrawPieceLabel(Glamour glamour, BardingSlot slot)
     {
-        if (!glamourSelection.IsCurrent(glamour))
+        if (!this.glamourSelection.IsCurrent(glamour))
         {
             base.DrawPieceLabel(glamour, slot);
             return;
@@ -106,7 +106,7 @@ public sealed class PlatesTab : GlamourTab
         }
 
         ImGui.TextColored(ImGuiColors.DalamudRed, slot.ToString());
-        var reasonNotWearable = bardingCatalog.FindReasonNotWearable(piece);
+        var reasonNotWearable = this.bardingCatalog.FindReasonNotWearable(piece);
         if (reasonNotWearable != null)
         {
             Tooltip.ShowOnHover(reasonNotWearable);
@@ -125,8 +125,8 @@ public sealed class PlatesTab : GlamourTab
             return;
         }
 
-        CenteredRows.StartRow("buttons");
-        plateEditor.DrawRenameButton(plate);
+        this.CenteredRows.StartRow("buttons");
+        this.plateEditor.DrawRenameButton(plate);
 
         ImGui.SameLine();
         var worn = Chocobo.ReadWornBarding();
@@ -137,22 +137,22 @@ public sealed class PlatesTab : GlamourTab
         else if (Buttons.DrawIcon(FontAwesomeIcon.SyncAlt, "Update this plate to what your chocobo is wearing"))
         {
             plate.CopyPiecesFrom(worn);
-            configuration.Save();
+            this.configuration.Save();
         }
 
         ImGui.SameLine();
-        plateEditor.DrawDeleteButton(plate);
+        this.plateEditor.DrawDeleteButton(plate);
 
-        if (!glamourSelection.IsCurrent(plate))
+        if (!this.glamourSelection.IsCurrent(plate))
         {
             ImGui.SameLine();
             if (Buttons.DrawText(SelectLabel, "Use this plate in the barding lists"))
             {
-                glamourSelection.Select(plate);
+                this.glamourSelection.Select(plate);
             }
         }
 
-        CenteredRows.EndRow();
+        this.CenteredRows.EndRow();
     }
 
     #endregion

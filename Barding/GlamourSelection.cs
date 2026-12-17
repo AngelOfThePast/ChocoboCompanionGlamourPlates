@@ -1,18 +1,18 @@
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class GlamourSelection(Configuration configuration, BardingCatalog bardingCatalog)
+public sealed class GlamourSelection(Configuration configuration, BardingCatalog barding_catalog)
 {
     #region Methods
 
     public Glamour? FindCurrent()
     {
-        var currentPlate = configuration.Plates.Find(IsCurrent);
+        var currentPlate = configuration.Plates.Find(this.IsCurrent);
         if (currentPlate != null)
         {
             return currentPlate;
         }
 
-        return bardingCatalog.FullSets.Find(IsCurrent);
+        return barding_catalog.FullSets.Find(this.IsCurrent);
     }
 
     public bool IsCurrent(Glamour glamour)
