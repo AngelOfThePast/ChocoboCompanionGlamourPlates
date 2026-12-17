@@ -1,11 +1,16 @@
-using ChocoboCompanionGlamourPlates.Barding;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 
-namespace ChocoboCompanionGlamourPlates.Game;
+namespace ChocoboCompanionGlamourPlates;
 
 public static unsafe class Chocobo
 {
+    #region Fields
+
     public const byte NoBarding = 0;
+
+    #endregion
+
+    #region Methods
 
     public static Outfit ReadWornBarding()
     {
@@ -37,4 +42,6 @@ public static unsafe class Chocobo
     {
         return PlayerState.Instance()->GrandCompany == grandCompany;
     }
+
+    #endregion
 }

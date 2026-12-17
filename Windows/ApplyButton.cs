@@ -1,14 +1,13 @@
 using System.Numerics;
-using ChocoboCompanionGlamourPlates.Barding;
-using ChocoboCompanionGlamourPlates.Game;
-using ChocoboCompanionGlamourPlates.Windows.Components;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
 
-namespace ChocoboCompanionGlamourPlates.Windows;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class ApplyButton : Window
 {
+    #region Fields
+
     public const string Label = "Apply Glamour Barding";
     private static readonly Vector2 PositionInList = new(0.0875f, 0.917f);
     private static readonly Vector2 SizeInList = new(0.365f, 0.045f);
@@ -16,6 +15,10 @@ public sealed class ApplyButton : Window
     private readonly BardingList bardingList;
     private readonly GlamourSelection glamourSelection;
     private readonly BardingCatalog bardingCatalog;
+
+    #endregion
+
+    #region Constructors
 
     public ApplyButton(BardingList bardingList, GlamourSelection glamourSelection, BardingCatalog bardingCatalog) : base("##ApplyGlamourBarding", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoFocusOnAppearing)
     {
@@ -26,6 +29,10 @@ public sealed class ApplyButton : Window
         RespectCloseHotkey = false;
         DisableWindowSounds = true;
     }
+
+    #endregion
+
+    #region Methods
 
     public override bool DrawConditions()
     {
@@ -91,4 +98,6 @@ public sealed class ApplyButton : Window
         var smallestSize = ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2;
         return Vector2.Max(size, smallestSize);
     }
+
+    #endregion
 }

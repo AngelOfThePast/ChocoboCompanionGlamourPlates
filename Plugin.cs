@@ -1,9 +1,3 @@
-using ChocoboCompanionGlamourPlates.Barding;
-using ChocoboCompanionGlamourPlates.Game;
-using ChocoboCompanionGlamourPlates.Settings;
-using ChocoboCompanionGlamourPlates.Windows;
-using ChocoboCompanionGlamourPlates.Windows.Components;
-using ChocoboCompanionGlamourPlates.Windows.Settings;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
@@ -13,6 +7,8 @@ namespace ChocoboCompanionGlamourPlates;
 
 public sealed class Plugin : IDalamudPlugin
 {
+    #region Fields
+
     private const string SettingsCommand = "/cgpconfig";
     private const string ShortSettingsCommand = "/cgpcfg";
 
@@ -22,6 +18,10 @@ public sealed class Plugin : IDalamudPlugin
     private readonly BardingList bardingList;
     private readonly LargeText largeText;
     private readonly SettingsWindow settingsWindow;
+
+    #endregion
+
+    #region Constructors
 
     public Plugin(IDalamudPluginInterface pluginInterface, IGameGui gameGui, IDataManager dataManager, IAgentLifecycle agentLifecycle, ITextureProvider textureProvider, ICommandManager commandManager)
     {
@@ -46,6 +46,10 @@ public sealed class Plugin : IDalamudPlugin
         commandManager.AddHandler(ShortSettingsCommand, new CommandInfo(OnSettingsCommand) { HelpMessage = $"Same as {SettingsCommand}." });
     }
 
+    #endregion
+
+    #region Methods
+
     public void Dispose()
     {
         commandManager.RemoveHandler(SettingsCommand);
@@ -61,4 +65,6 @@ public sealed class Plugin : IDalamudPlugin
     {
         settingsWindow.Toggle();
     }
+
+    #endregion
 }

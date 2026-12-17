@@ -1,17 +1,22 @@
 using System;
-using ChocoboCompanionGlamourPlates.Barding;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Components;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class SearchBox(string hint)
 {
+    #region Fields
+
     private const int MaxLength = 40;
     private const float UnscaledWidth = 200;
     private const float FullWidth = -1;
 
     private string text = string.Empty;
+
+    #endregion
+
+    #region Methods
 
     public void Draw()
     {
@@ -39,4 +44,6 @@ public sealed class SearchBox(string hint)
     {
         ImGui.InputTextWithHint("##search", hint, ref text, MaxLength);
     }
+
+    #endregion
 }

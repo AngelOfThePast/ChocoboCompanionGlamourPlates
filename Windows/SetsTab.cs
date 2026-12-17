@@ -1,20 +1,31 @@
 using System.Collections.Generic;
-using ChocoboCompanionGlamourPlates.Barding;
-using ChocoboCompanionGlamourPlates.Game;
-using ChocoboCompanionGlamourPlates.Settings;
-using ChocoboCompanionGlamourPlates.Windows.Components;
-using ChocoboCompanionGlamourPlates.Windows.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 
-namespace ChocoboCompanionGlamourPlates.Windows;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class SetsTab : GlamourTab
 {
+    #region Fields
+
     private readonly Configuration configuration;
     private readonly SettingsWindow settingsWindow;
     private readonly GlamourSelection glamourSelection;
     private readonly BardingCatalog bardingCatalog;
+
+    #endregion
+
+    #region Properties
+
+    protected override string Title => "Sets";
+
+    protected override SearchBox SearchBox { get; } = new("Search sets");
+
+    protected override string EmptyMessage => "No sets to show.";
+
+    #endregion
+
+    #region Constructors
 
     public SetsTab(Configuration configuration, SettingsWindow settingsWindow, GlamourSelection glamourSelection, BardingCatalog bardingCatalog, PieceIcons pieceIcons, LargeText largeText) : base(pieceIcons, largeText)
     {
@@ -24,11 +35,9 @@ public sealed class SetsTab : GlamourTab
         this.bardingCatalog = bardingCatalog;
     }
 
-    protected override string Title => "Sets";
+    #endregion
 
-    protected override SearchBox SearchBox { get; } = new("Search sets");
-
-    protected override string EmptyMessage => "No sets to show.";
+    #region Methods
 
     protected override IReadOnlyList<Glamour> FindGlamours()
     {
@@ -93,4 +102,6 @@ public sealed class SetsTab : GlamourTab
 
         CenteredRows.EndRow();
     }
+
+    #endregion
 }

@@ -1,16 +1,22 @@
-using ChocoboCompanionGlamourPlates.Barding;
-using ChocoboCompanionGlamourPlates.Game;
-using ChocoboCompanionGlamourPlates.Settings;
-using ChocoboCompanionGlamourPlates.Windows.Components;
 using Dalamud.Bindings.ImGui;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Settings;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog bardingCatalog) : SettingsPage
 {
+    #region Fields
+
     private readonly SearchBox searchBox = new("Search sets");
 
+    #endregion
+
+    #region Properties
+
     public override string Title => "Sets";
+
+    #endregion
+
+    #region Methods
 
     public override void Draw()
     {
@@ -64,4 +70,6 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
 
         ImGui.EndChild();
     }
+
+    #endregion
 }

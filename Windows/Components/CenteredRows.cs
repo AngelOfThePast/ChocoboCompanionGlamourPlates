@@ -2,16 +2,26 @@ using System;
 using System.Collections.Generic;
 using Dalamud.Bindings.ImGui;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Components;
+namespace ChocoboCompanionGlamourPlates;
 
 // Centers on the widest row, not the window: the window sizes itself to the rows, so using its width makes both jitter.
 public sealed class CenteredRows
 {
+    #region Fields
+
     private readonly Dictionary<uint, float> rowWidths = new();
     private uint currentRow;
     private float widestRowSoFar;
 
+    #endregion
+
+    #region Properties
+
     public float WidestRow { get; private set; }
+
+    #endregion
+
+    #region Methods
 
     public void StartFrame()
     {
@@ -35,4 +45,6 @@ public sealed class CenteredRows
         rowWidths[currentRow] = rowWidth;
         widestRowSoFar = MathF.Max(widestRowSoFar, rowWidth);
     }
+
+    #endregion
 }

@@ -1,10 +1,12 @@
 using System;
 using Dalamud.Bindings.ImGui;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Components;
+namespace ChocoboCompanionGlamourPlates;
 
 public static class SortOptions
 {
+    #region Methods
+
     public static TSortOrder Draw<TSortOrder>(string title, TSortOrder current) where TSortOrder : struct, Enum
     {
         var chosen = current;
@@ -22,4 +24,6 @@ public static class SortOptions
         ImGui.NewLine();
         return chosen;
     }
+
+    #endregion
 }

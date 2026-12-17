@@ -1,17 +1,27 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ChocoboCompanionGlamourPlates.Game;
-using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Plugin.Services;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
 
-namespace ChocoboCompanionGlamourPlates.Barding;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class BardingCatalog
 {
+    #region Fields
+
     private readonly ExcelSheet<BuddyEquip> bardings;
+
+    #endregion
+
+    #region Properties
+
+    public List<BardingSet> FullSets { get; } = [];
+
+    #endregion
+
+    #region Constructors
 
     public BardingCatalog(IDataManager dataManager)
     {
@@ -34,7 +44,9 @@ public sealed class BardingCatalog
         }
     }
 
-    public List<BardingSet> FullSets { get; } = [];
+    #endregion
+
+    #region Methods
 
     public IEnumerable<BardingSet> GetFullSets(SetSortOrder sortOrder)
     {
@@ -125,4 +137,6 @@ public sealed class BardingCatalog
 
         return Chocobo.NoBarding;
     }
+
+    #endregion
 }

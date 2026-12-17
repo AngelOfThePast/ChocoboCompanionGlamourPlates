@@ -1,25 +1,23 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ChocoboCompanionGlamourPlates.Barding;
-using ChocoboCompanionGlamourPlates.Windows.Components;
 using Dalamud.Bindings.ImGui;
 
-namespace ChocoboCompanionGlamourPlates.Windows;
+namespace ChocoboCompanionGlamourPlates;
 
 public abstract class GlamourTab
 {
+    #region Fields
+
     protected const string SelectLabel = "Apply Glamour";
 
     private readonly ScrollArea scrollArea = new();
     private readonly PieceIcons pieceIcons;
     private readonly LargeText largeText;
 
-    protected GlamourTab(PieceIcons pieceIcons, LargeText largeText)
-    {
-        this.pieceIcons = pieceIcons;
-        this.largeText = largeText;
-    }
+    #endregion
+
+    #region Properties
 
     protected abstract string Title { get; }
 
@@ -28,6 +26,20 @@ public abstract class GlamourTab
     protected CenteredRows CenteredRows { get; } = new();
 
     protected abstract SearchBox SearchBox { get; }
+
+    #endregion
+
+    #region Constructors
+
+    protected GlamourTab(PieceIcons pieceIcons, LargeText largeText)
+    {
+        this.pieceIcons = pieceIcons;
+        this.largeText = largeText;
+    }
+
+    #endregion
+
+    #region Methods
 
     public void Draw()
     {
@@ -128,4 +140,6 @@ public abstract class GlamourTab
         ImGui.TextDisabled(message);
         CenteredRows.EndRow();
     }
+
+    #endregion
 }

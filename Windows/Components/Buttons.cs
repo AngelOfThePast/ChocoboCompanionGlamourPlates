@@ -3,10 +3,12 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Components;
+namespace ChocoboCompanionGlamourPlates;
 
 public static class Buttons
 {
+    #region Methods
+
     public static bool DrawIcon(FontAwesomeIcon icon, string tooltip)
     {
         var isClicked = ImGuiComponents.IconButton(icon);
@@ -36,4 +38,6 @@ public static class Buttons
         ImGui.EndDisabled();
         Tooltip.ShowOnHover(tooltip);
     }
+
+    #endregion
 }

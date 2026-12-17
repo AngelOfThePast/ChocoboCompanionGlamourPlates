@@ -1,14 +1,14 @@
 using System.Numerics;
-using ChocoboCompanionGlamourPlates.Barding;
-using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Settings;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class SettingsWindow : Window
 {
+    #region Fields
+
     private static readonly Vector2 SidebarSize = new(120, 420);
     private static readonly Vector2 PageSize = new(380, 420);
 
@@ -16,12 +16,20 @@ public sealed class SettingsWindow : Window
     private readonly SettingsPage setsPage;
     private SettingsPage openPage;
 
+    #endregion
+
+    #region Constructors
+
     public SettingsWindow(Configuration configuration, BardingCatalog bardingCatalog) : base("Chocobo Glamour Plate Settings", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
     {
         platesPage = new PlatesSettingsPage(configuration);
         setsPage = new SetsSettingsPage(configuration, bardingCatalog);
         openPage = platesPage;
     }
+
+    #endregion
+
+    #region Methods
 
     public void OpenPlates()
     {
@@ -61,4 +69,6 @@ public sealed class SettingsWindow : Window
             openPage = page;
         }
     }
+
+    #endregion
 }

@@ -1,24 +1,35 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ChocoboCompanionGlamourPlates.Barding;
-using ChocoboCompanionGlamourPlates.Game;
-using ChocoboCompanionGlamourPlates.Settings;
-using ChocoboCompanionGlamourPlates.Windows.Components;
-using ChocoboCompanionGlamourPlates.Windows.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 
-namespace ChocoboCompanionGlamourPlates.Windows;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class PlatesTab : GlamourTab
 {
+    #region Fields
+
     private readonly Configuration configuration;
     private readonly SettingsWindow settingsWindow;
     private readonly GlamourSelection glamourSelection;
     private readonly BardingCatalog bardingCatalog;
     private readonly PlateEditor plateEditor;
+
+    #endregion
+
+    #region Properties
+
+    protected override string Title => "Glamour Plates";
+
+    protected override SearchBox SearchBox { get; } = new("Search glamour plates");
+
+    protected override string EmptyMessage => "No glamour plates saved yet.";
+
+    #endregion
+
+    #region Constructors
 
     public PlatesTab(Configuration configuration, SettingsWindow settingsWindow, GlamourSelection glamourSelection, BardingCatalog bardingCatalog, PieceIcons pieceIcons, LargeText largeText) : base(pieceIcons, largeText)
     {
@@ -29,11 +40,9 @@ public sealed class PlatesTab : GlamourTab
         plateEditor = new PlateEditor(configuration);
     }
 
-    protected override string Title => "Glamour Plates";
+    #endregion
 
-    protected override SearchBox SearchBox { get; } = new("Search glamour plates");
-
-    protected override string EmptyMessage => "No glamour plates saved yet.";
+    #region Methods
 
     protected override IReadOnlyList<Glamour> FindGlamours()
     {
@@ -152,4 +161,6 @@ public sealed class PlatesTab : GlamourTab
 
         CenteredRows.EndRow();
     }
+
+    #endregion
 }

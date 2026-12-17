@@ -1,15 +1,25 @@
 using System;
 
-namespace ChocoboCompanionGlamourPlates.Barding;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class GlamourPlate : Glamour
 {
+    #region Properties
+
+    public int Number { get; set; }
+
+    #endregion
+
+    #region Constructors
+
     public GlamourPlate()
     {
         Id = Guid.NewGuid();
     }
 
-    public int Number { get; set; }
+    #endregion
+
+    #region Methods
 
     public static string DefaultNameFor(int number)
     {
@@ -25,4 +35,6 @@ public sealed class GlamourPlate : Glamour
             Name = DefaultNameFor(number);
         }
     }
+
+    #endregion
 }

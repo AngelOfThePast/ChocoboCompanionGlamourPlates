@@ -1,9 +1,9 @@
-using ChocoboCompanionGlamourPlates.Settings;
-
-namespace ChocoboCompanionGlamourPlates.Barding;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class GlamourSelection(Configuration configuration, BardingCatalog bardingCatalog)
 {
+    #region Methods
+
     public Glamour? FindCurrent()
     {
         var currentPlate = configuration.Plates.Find(IsCurrent);
@@ -25,4 +25,6 @@ public sealed class GlamourSelection(Configuration configuration, BardingCatalog
         configuration.SelectedSetId = glamour.Id;
         configuration.Save();
     }
+
+    #endregion
 }

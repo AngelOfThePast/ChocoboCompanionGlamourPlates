@@ -1,15 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ChocoboCompanionGlamourPlates.Barding;
 using Dalamud.Configuration;
 using Dalamud.Plugin;
 
-namespace ChocoboCompanionGlamourPlates.Settings;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class Configuration : IPluginConfiguration
 {
+    #region Fields
+
     private IDalamudPluginInterface? pluginInterface;
+
+    #endregion
+
+    #region Properties
 
     public int Version { get; set; } = 1;
     public List<GlamourPlate> Plates { get; set; } = [];
@@ -18,6 +23,10 @@ public sealed class Configuration : IPluginConfiguration
     public SetSortOrder SetSortOrder { get; set; }
     public bool HideDisabledSets { get; set; }
     public List<Guid> HiddenSetIds { get; set; } = [];
+
+    #endregion
+
+    #region Methods
 
     public static Configuration Load(IDalamudPluginInterface pluginInterface)
     {
@@ -91,4 +100,6 @@ public sealed class Configuration : IPluginConfiguration
             number++;
         }
     }
+
+    #endregion
 }

@@ -1,17 +1,21 @@
-using ChocoboCompanionGlamourPlates.Game;
-using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
 
-namespace ChocoboCompanionGlamourPlates.Windows;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class MainWindow : Window
 {
+    #region Fields
+
     private readonly GameWindow companionWindow;
     private readonly BardingList bardingList;
     private readonly Configuration configuration;
     private readonly GlamourTab platesTab;
     private readonly GlamourTab setsTab;
+
+    #endregion
+
+    #region Constructors
 
     public MainWindow(GameWindow companionWindow, BardingList bardingList, Configuration configuration, GlamourTab platesTab, GlamourTab setsTab) : base("Companion Glamour Plates", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse)
     {
@@ -25,6 +29,10 @@ public sealed class MainWindow : Window
         RespectCloseHotkey = false;
         DisableWindowSounds = true;
     }
+
+    #endregion
+
+    #region Methods
 
     public override bool DrawConditions()
     {
@@ -58,4 +66,6 @@ public sealed class MainWindow : Window
             ImGui.EndTabBar();
         }
     }
+
+    #endregion
 }

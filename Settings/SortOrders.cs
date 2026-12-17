@@ -1,4 +1,4 @@
-namespace ChocoboCompanionGlamourPlates.Settings;
+namespace ChocoboCompanionGlamourPlates;
 
 public enum SetSortOrder
 {

@@ -1,12 +1,18 @@
 using System;
 
-namespace ChocoboCompanionGlamourPlates.Barding;
+namespace ChocoboCompanionGlamourPlates;
 
 public class Outfit
 {
+    #region Properties
+
     public byte Head { get; set; }
     public byte Body { get; set; }
     public byte Legs { get; set; }
+
+    #endregion
+
+    #region Methods
 
     public byte PieceFor(BardingSlot slot)
     {
@@ -34,4 +40,6 @@ public class Outfit
         Body = other.Body;
         Legs = other.Legs;
     }
+
+    #endregion
 }

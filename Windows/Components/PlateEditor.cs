@@ -1,19 +1,23 @@
-using ChocoboCompanionGlamourPlates.Barding;
-using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Components;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class PlateEditor(Configuration configuration)
 {
+    #region Fields
+
     private const int MaxNameLength = 40;
     private const float NameInputWidth = 200;
 
     private GlamourPlate? renamingPlate;
     private string renameText = string.Empty;
     private bool shouldFocusNameInput;
+
+    #endregion
+
+    #region Methods
 
     public bool IsRenaming(Glamour glamour)
     {
@@ -68,4 +72,6 @@ public sealed class PlateEditor(Configuration configuration)
             configuration.RemovePlate(plate);
         }
     }
+
+    #endregion
 }

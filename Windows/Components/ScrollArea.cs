@@ -3,14 +3,20 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Components;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class ScrollArea
 {
+    #region Fields
+
     private const float UnscaledMaxHeight = 520;
 
     private float contentHeight = UnscaledMaxHeight;
     private bool isVisible;
+
+    #endregion
+
+    #region Methods
 
     public bool Start(float contentWidth)
     {
@@ -35,4 +41,6 @@ public sealed class ScrollArea
 
         ImGui.EndChild();
     }
+
+    #endregion
 }

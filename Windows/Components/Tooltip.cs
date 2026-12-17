@@ -1,9 +1,11 @@
 using Dalamud.Bindings.ImGui;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Components;
+namespace ChocoboCompanionGlamourPlates;
 
 public static class Tooltip
 {
+    #region Methods
+
     public static void ShowOnHover(string text)
     {
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
@@ -11,4 +13,6 @@ public static class Tooltip
             ImGui.SetTooltip(text);
         }
     }
+
+    #endregion
 }

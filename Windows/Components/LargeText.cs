@@ -3,18 +3,28 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.ManagedFontAtlas;
 using Dalamud.Plugin;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Components;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class LargeText : IDisposable
 {
+    #region Fields
+
     private const float FontSize = 24;
 
     private readonly IFontHandle font;
+
+    #endregion
+
+    #region Constructors
 
     public LargeText(IDalamudPluginInterface pluginInterface)
     {
         font = pluginInterface.UiBuilder.FontAtlas.NewDelegateFontHandle(BuildFont);
     }
+
+    #endregion
+
+    #region Methods
 
     public void Dispose()
     {
@@ -38,4 +48,6 @@ public sealed class LargeText : IDisposable
     {
         toolkit.AddDalamudDefaultFont(FontSize);
     }
+
+    #endregion
 }

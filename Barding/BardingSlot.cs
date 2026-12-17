@@ -1,4 +1,4 @@
-namespace ChocoboCompanionGlamourPlates.Barding;
+namespace ChocoboCompanionGlamourPlates;
 
 public enum BardingSlot
 {

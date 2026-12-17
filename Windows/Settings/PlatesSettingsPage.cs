@@ -1,22 +1,29 @@
 using System;
 using System.Linq;
-using ChocoboCompanionGlamourPlates.Barding;
-using ChocoboCompanionGlamourPlates.Settings;
-using ChocoboCompanionGlamourPlates.Windows.Components;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Settings;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPage
 {
+    #region Fields
+
     private const float NumberInputWidth = 50;
 
     private readonly PlateEditor plateEditor = new(configuration);
     private Guid? editedPlateId;
     private int editedNumber;
 
+    #endregion
+
+    #region Properties
+
     public override string Title => "Glamour Plates";
+
+    #endregion
+
+    #region Methods
 
     public override void Draw()
     {
@@ -75,4 +82,6 @@ public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPa
             ImGui.PopID();
         }
     }
+
+    #endregion
 }

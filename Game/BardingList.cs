@@ -1,14 +1,15 @@
 using System;
-using ChocoboCompanionGlamourPlates.Barding;
 using Dalamud.Game.Agent;
 using Dalamud.Game.Agent.AgentArgTypes;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
-namespace ChocoboCompanionGlamourPlates.Game;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed unsafe class BardingList : GameWindow, IDisposable
 {
+    #region Fields
+
     private const string AddonName = "BuddyEquipList";
     private const int OpenListEvent = 16;
     private const int OpenListValueCount = 2;
@@ -17,13 +18,25 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     private readonly IAgentLifecycle agentLifecycle;
 
+    #endregion
+
+    #region Properties
+
+    public BardingSlot? OpenSlot { get; private set; }
+
+    #endregion
+
+    #region Constructors
+
     public BardingList(IGameGui gameGui, IAgentLifecycle agentLifecycle) : base(gameGui, AddonName)
     {
         this.agentLifecycle = agentLifecycle;
         agentLifecycle.RegisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, OnCompanionWindowEvent);
     }
 
-    public BardingSlot? OpenSlot { get; private set; }
+    #endregion
+
+    #region Methods
 
     public void Dispose()
     {
@@ -86,4 +99,6 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
             OpenSlot = slot;
         }
     }
+
+    #endregion
 }

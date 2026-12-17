@@ -1,16 +1,21 @@
 using System;
 using System.Numerics;
-using ChocoboCompanionGlamourPlates.Barding;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Textures;
 using Dalamud.Interface.Utility;
 using Dalamud.Plugin.Services;
 
-namespace ChocoboCompanionGlamourPlates.Windows.Components;
+namespace ChocoboCompanionGlamourPlates;
 
 public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider textureProvider)
 {
+    #region Fields
+
     private const float UnscaledIconSize = 55;
+
+    #endregion
+
+    #region Methods
 
     public void StartPiece(BardingSlot slot)
     {
@@ -51,4 +56,6 @@ public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider t
     {
         return UnscaledIconSize * ImGuiHelpers.GlobalScale;
     }
+
+    #endregion
 }
