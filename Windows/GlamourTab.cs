@@ -101,39 +101,38 @@ public abstract class GlamourTab
             this.RowCentering.StartRow("message");
             ImGui.TextDisabled(message);
             this.RowCentering.EndRow();
+            return;
         }
-        else
+
+        foreach (var glamour in matchingGlamours)
         {
-            foreach (var glamour in matchingGlamours)
+            if (glamour != matchingGlamours[0])
             {
-                if (glamour != matchingGlamours[0])
-                {
-                    ImGui.Separator();
-                }
-
-                ImGui.PushID(glamour.Id.ToString());
-                ImGui.Spacing();
-                ImGui.BeginDisabled(this.IsGreyedOut(glamour));
-
-                this.RowCentering.StartRow("name");
-                this.DrawName(glamour);
-                this.RowCentering.EndRow();
-
-                this.RowCentering.StartRow("pieces");
-                foreach (var slot in Enum.GetValues<BardingSlot>())
-                {
-                    this.Icons.StartPiece(slot);
-                    this.DrawPieceLabel(glamour, slot);
-                    this.Icons.EndPieceWithIcon(glamour, slot);
-                }
-
-                this.RowCentering.EndRow();
-
-                ImGui.EndDisabled();
-                this.DrawButtons(glamour);
-                ImGui.Spacing();
-                ImGui.PopID();
+                ImGui.Separator();
             }
+
+            ImGui.PushID(glamour.Id.ToString());
+            ImGui.Spacing();
+            ImGui.BeginDisabled(this.IsGreyedOut(glamour));
+
+            this.RowCentering.StartRow("name");
+            this.DrawName(glamour);
+            this.RowCentering.EndRow();
+
+            this.RowCentering.StartRow("pieces");
+            foreach (var slot in Enum.GetValues<BardingSlot>())
+            {
+                this.Icons.StartPiece(slot);
+                this.DrawPieceLabel(glamour, slot);
+                this.Icons.EndPieceWithIcon(glamour, slot);
+            }
+
+            this.RowCentering.EndRow();
+
+            ImGui.EndDisabled();
+            this.DrawButtons(glamour);
+            ImGui.Spacing();
+            ImGui.PopID();
         }
     }
 

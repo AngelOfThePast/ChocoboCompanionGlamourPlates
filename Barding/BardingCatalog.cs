@@ -81,22 +81,22 @@ public sealed class BardingCatalog
 
     public uint IconOf(byte barding_id, BardingSlot slot)
     {
-        if (this.Bardings.TryGetRow(barding_id, out var barding))
+        if (!this.Bardings.TryGetRow(barding_id, out var barding))
         {
-            switch (slot)
-            {
-                case BardingSlot.Head:
-                    return barding.IconHead;
-                case BardingSlot.Body:
-                    return barding.IconBody;
-                case BardingSlot.Legs:
-                    return barding.IconLegs;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(slot));
-            }
+            return 0;
         }
 
-        return 0;
+        switch (slot)
+        {
+            case BardingSlot.Head:
+                return barding.IconHead;
+            case BardingSlot.Body:
+                return barding.IconBody;
+            case BardingSlot.Legs:
+                return barding.IconLegs;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(slot));
+        }
     }
 
     public bool TryFindReasonNotWearable(Outfit outfit, [NotNullWhen(true)] out string? reason)
