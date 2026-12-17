@@ -96,63 +96,63 @@ public sealed class PlatesTab : GlamourTab
         if (!this.Selection.IsCurrent(glamour))
         {
             base.DrawPieceLabel(glamour, slot);
-            return;
-        }
-
-        var piece = glamour.PieceFor(slot);
-        if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
-        {
-            ImGui.TextColored(ImGuiColors.HealerGreen, slot.ToString());
-            return;
-        }
-
-        ImGui.TextColored(ImGuiColors.DalamudRed, slot.ToString());
-        if (this.Catalog.TryFindReasonNotWearable(piece, out var reasonNotWearable))
-        {
-            Tooltip.ShowOnHover(reasonNotWearable);
         }
         else
         {
-            Tooltip.ShowOnHover($"Open the {slot} list and click {ApplyButton.Label}");
+            var piece = glamour.PieceFor(slot);
+            if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
+            {
+                ImGui.TextColored(ImGuiColors.HealerGreen, slot.ToString());
+            }
+            else
+            {
+                ImGui.TextColored(ImGuiColors.DalamudRed, slot.ToString());
+                if (this.Catalog.TryFindReasonNotWearable(piece, out var reasonNotWearable))
+                {
+                    Tooltip.ShowOnHover(reasonNotWearable);
+                }
+                else
+                {
+                    Tooltip.ShowOnHover($"Open the {slot} list and click {ApplyButton.Label}");
+                }
+            }
         }
     }
 
     protected override void DrawButtons(Glamour glamour)
     {
         // A chosen set is shown here too, but only saved plates can be edited.
-        if (!this.SavedSettings.TryFindPlate(glamour.Id, out var plate))
+        if (this.SavedSettings.TryFindPlate(glamour.Id, out var plate))
         {
-            return;
-        }
+            this.RowCentering.StartRow("buttons");
+            this.Editor.DrawRenameButton(plate);
 
-        this.RowCentering.StartRow("buttons");
-        this.Editor.DrawRenameButton(plate);
-
-        ImGui.SameLine();
-        var worn = Chocobo.ReadWornBarding();
-        if (plate.HasSamePieces(worn))
-        {
-            Buttons.DrawDisabledIcon(FontAwesomeIcon.SyncAlt, "Matches what your chocobo is wearing");
-        }
-        else if (Buttons.DrawIcon(FontAwesomeIcon.SyncAlt, "Update this plate to what your chocobo is wearing"))
-        {
-            plate.CopyPiecesFrom(worn);
-            this.SavedSettings.Save();
-        }
-
-        ImGui.SameLine();
-        this.Editor.DrawDeleteButton(plate);
-
-        if (!this.Selection.IsCurrent(plate))
-        {
             ImGui.SameLine();
-            if (Buttons.DrawText(SelectLabel, "Use this plate in the barding lists"))
+            var worn = Chocobo.ReadWornBarding();
+            if (plate.HasSamePieces(worn))
             {
-                this.Selection.Select(plate);
+                Buttons.DrawDisabledIcon(FontAwesomeIcon.SyncAlt, "Matches what your chocobo is wearing");
             }
-        }
+            else if (Buttons.DrawIcon(FontAwesomeIcon.SyncAlt, "Update this plate to what your chocobo is wearing"))
+            {
+                plate.CopyPiecesFrom(worn);
+                this.SavedSettings.Save();
+            }
 
-        this.RowCentering.EndRow();
+            ImGui.SameLine();
+            this.Editor.DrawDeleteButton(plate);
+
+            if (!this.Selection.IsCurrent(plate))
+            {
+                ImGui.SameLine();
+                if (Buttons.DrawText(SelectLabel, "Use this plate in the barding lists"))
+                {
+                    this.Selection.Select(plate);
+                }
+            }
+
+            this.RowCentering.EndRow();
+        }
     }
 
     #endregion

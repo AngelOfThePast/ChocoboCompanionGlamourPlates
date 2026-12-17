@@ -45,12 +45,12 @@ public sealed class Configuration : IPluginConfiguration
 
     public GlamourPlate AddPlate(Outfit pieces)
     {
-        return this.AddPlate(pieces, GlamourPlate.DefaultNameFor(this.FindNextPlateNumber()));
+        return this.AddPlate(pieces, GlamourPlate.DefaultNameFor(this.Plates.Count + 1));
     }
 
     public GlamourPlate AddPlate(Outfit pieces, string name)
     {
-        var plate = new GlamourPlate { Number = this.FindNextPlateNumber(), Name = name };
+        var plate = new GlamourPlate { Number = this.Plates.Count + 1, Name = name };
         plate.CopyPiecesFrom(pieces);
         this.Plates.Add(plate);
         this.Save();
@@ -67,15 +67,13 @@ public sealed class Configuration : IPluginConfiguration
     public void SwapPlateNumber(GlamourPlate plate, int new_number)
     {
         var allowedNumber = Math.Clamp(new_number, 1, this.Plates.Count);
-        if (!this.TryFindPlateNumbered(allowedNumber, out var plateToSwapWith))
+        if (this.TryFindPlateNumbered(allowedNumber, out var plateToSwapWith))
         {
-            return;
+            var oldNumber = plate.Number;
+            plate.ChangeNumber(allowedNumber);
+            plateToSwapWith.ChangeNumber(oldNumber);
+            this.Save();
         }
-
-        var oldNumber = plate.Number;
-        plate.ChangeNumber(allowedNumber);
-        plateToSwapWith.ChangeNumber(oldNumber);
-        this.Save();
     }
 
     public bool TryFindPlate(Guid id, [NotNullWhen(true)] out GlamourPlate? plate)
@@ -88,11 +86,6 @@ public sealed class Configuration : IPluginConfiguration
     {
         plate = this.Plates.Find(p => p.Number == number);
         return plate != null;
-    }
-
-    private int FindNextPlateNumber()
-    {
-        return this.Plates.Count + 1;
     }
 
     private void CloseNumberGaps()

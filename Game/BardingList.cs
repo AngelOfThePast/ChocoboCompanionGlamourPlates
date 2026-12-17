@@ -45,30 +45,26 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     public void PutOnPieceFrom(Outfit outfit, BardingSlot slot)
     {
-        if (!this.IsOpen)
+        if (this.IsOpen)
         {
-            return;
-        }
+            var wornPiece = Chocobo.ReadWornBarding().PieceFor(slot);
+            var piece = outfit.PieceFor(slot);
+            if (piece != wornPiece)
+            {
+                var pieceToPick = piece;
+                if (piece == Chocobo.NoBarding)
+                {
+                    // The game takes a piece off when the piece being worn is picked again.
+                    pieceToPick = wornPiece;
+                }
 
-        var wornPiece = Chocobo.ReadWornBarding().PieceFor(slot);
-        var piece = outfit.PieceFor(slot);
-        if (piece == wornPiece)
-        {
-            return;
+                var values = stackalloc AtkValue[PickBardingValueCount];
+                values[0].SetInt(PickBardingEvent);
+                values[1].SetInt((int)slot);
+                values[2].SetInt(pieceToPick);
+                ((AtkUnitBase*)this.Addon.Address)->FireCallback(PickBardingValueCount, values, true);
+            }
         }
-
-        var pieceToPick = piece;
-        if (piece == Chocobo.NoBarding)
-        {
-            // The game takes a piece off when the piece being worn is picked again.
-            pieceToPick = wornPiece;
-        }
-
-        var values = stackalloc AtkValue[PickBardingValueCount];
-        values[0].SetInt(PickBardingEvent);
-        values[1].SetInt((int)slot);
-        values[2].SetInt(pieceToPick);
-        ((AtkUnitBase*)this.Addon.Address)->FireCallback(PickBardingValueCount, values, true);
     }
 
     public bool TryGetOpenSlot(out BardingSlot slot)
@@ -81,21 +77,17 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
     {
         // Only receive events are listened to, so the arguments always hold received values.
         var received = (AgentReceiveEventArgs)args;
-        if (received.ValueCount < OpenListValueCount)
+        if (received.ValueCount >= OpenListValueCount)
         {
-            return;
-        }
-
-        var values = (AtkValue*)received.AtkValues;
-        if (values[0].Int != OpenListEvent)
-        {
-            return;
-        }
-
-        var slot = (BardingSlot)values[1].Int;
-        if (Enum.IsDefined(slot))
-        {
-            this.OpenSlot = slot;
+            var values = (AtkValue*)received.AtkValues;
+            if (values[0].Int == OpenListEvent)
+            {
+                var slot = (BardingSlot)values[1].Int;
+                if (Enum.IsDefined(slot))
+                {
+                    this.OpenSlot = slot;
+                }
+            }
         }
     }
 

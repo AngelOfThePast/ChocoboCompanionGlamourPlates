@@ -36,32 +36,28 @@ public sealed class PlateEditor
 
     public void DrawNameInput()
     {
-        if (this.RenamingPlate == null)
+        if (this.RenamingPlate != null)
         {
-            return;
-        }
+            if (this.ShouldFocusNameInput)
+            {
+                ImGui.SetKeyboardFocusHere();
+                this.ShouldFocusNameInput = false;
+            }
 
-        if (this.ShouldFocusNameInput)
-        {
-            ImGui.SetKeyboardFocusHere();
-            this.ShouldFocusNameInput = false;
-        }
+            ImGui.SetNextItemWidth(NameInputWidth * ImGuiHelpers.GlobalScale);
+            ImGui.InputText("##rename", ref this.RenameText, MaxNameLength);
+            if (ImGui.IsItemDeactivated())
+            {
+                var newName = this.RenameText.Trim();
+                if (newName.Length > 0)
+                {
+                    this.RenamingPlate.Name = newName;
+                    this.SavedSettings.Save();
+                }
 
-        ImGui.SetNextItemWidth(NameInputWidth * ImGuiHelpers.GlobalScale);
-        ImGui.InputText("##rename", ref this.RenameText, MaxNameLength);
-        if (!ImGui.IsItemDeactivated())
-        {
-            return;
+                this.RenamingPlate = null;
+            }
         }
-
-        var newName = this.RenameText.Trim();
-        if (newName.Length > 0)
-        {
-            this.RenamingPlate.Name = newName;
-            this.SavedSettings.Save();
-        }
-
-        this.RenamingPlate = null;
     }
 
     public void DrawRenameButton(GlamourPlate plate)

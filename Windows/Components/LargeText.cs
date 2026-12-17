@@ -19,7 +19,7 @@ public sealed class LargeText : IDisposable
 
     public LargeText(IDalamudPluginInterface plugin_interface)
     {
-        this.Font = plugin_interface.UiBuilder.FontAtlas.NewDelegateFontHandle(BuildFont);
+        this.Font = plugin_interface.UiBuilder.FontAtlas.NewDelegateFontHandle(t => t.OnPreBuild(p => p.AddDalamudDefaultFont(FontSize)));
     }
 
     #endregion
@@ -37,16 +37,6 @@ public sealed class LargeText : IDisposable
         {
             ImGui.TextUnformatted(text);
         }
-    }
-
-    private static void BuildFont(IFontAtlasBuildToolkit toolkit)
-    {
-        toolkit.OnPreBuild(AddFont);
-    }
-
-    private static void AddFont(IFontAtlasBuildToolkitPreBuild toolkit)
-    {
-        toolkit.AddDalamudDefaultFont(FontSize);
     }
 
     #endregion

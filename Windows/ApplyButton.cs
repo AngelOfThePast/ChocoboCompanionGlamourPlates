@@ -53,45 +53,31 @@ public sealed class ApplyButton : Window
 
     public override void Draw()
     {
+        var buttonSize = Vector2.Max(this.BardingListWindow.Size * SizeInList, ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2);
         if (!this.Selection.TryFindCurrent(out var glamour))
         {
-            this.DrawDisabledButton("Choose a plate or set with Apply Glamour in the Companion window first");
-            return;
+            Buttons.DrawDisabledText(Label, "Choose a plate or set with Apply Glamour in the Companion window first", buttonSize);
         }
-
-        if (!this.BardingListWindow.TryGetOpenSlot(out var slot))
+        else if (!this.BardingListWindow.TryGetOpenSlot(out var slot))
         {
-            this.DrawDisabledButton("Close this list and open it again");
-            return;
+            Buttons.DrawDisabledText(Label, "Close this list and open it again", buttonSize);
         }
-
-        var piece = glamour.PieceFor(slot);
-        if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
+        else
         {
-            this.DrawDisabledButton($"Already wearing the piece from {glamour.Name}");
-            return;
+            var piece = glamour.PieceFor(slot);
+            if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
+            {
+                Buttons.DrawDisabledText(Label, $"Already wearing the piece from {glamour.Name}", buttonSize);
+            }
+            else if (this.Catalog.TryFindReasonNotWearable(piece, out var reasonNotWearable))
+            {
+                Buttons.DrawDisabledText(Label, reasonNotWearable, buttonSize);
+            }
+            else if (Buttons.DrawText(Label, $"{glamour.Name}: {this.Catalog.NameOf(piece)}", buttonSize))
+            {
+                this.BardingListWindow.PutOnPieceFrom(glamour, slot);
+            }
         }
-
-        if (this.Catalog.TryFindReasonNotWearable(piece, out var reasonNotWearable))
-        {
-            this.DrawDisabledButton(reasonNotWearable);
-            return;
-        }
-
-        if (Buttons.DrawText(Label, $"{glamour.Name}: {this.Catalog.NameOf(piece)}", this.FindButtonSize()))
-        {
-            this.BardingListWindow.PutOnPieceFrom(glamour, slot);
-        }
-    }
-
-    private void DrawDisabledButton(string reason)
-    {
-        Buttons.DrawDisabledText(Label, reason, this.FindButtonSize());
-    }
-
-    private Vector2 FindButtonSize()
-    {
-        return Vector2.Max(this.BardingListWindow.Size * SizeInList, ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2);
     }
 
     #endregion

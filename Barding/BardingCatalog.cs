@@ -81,22 +81,22 @@ public sealed class BardingCatalog
 
     public uint IconOf(byte barding_id, BardingSlot slot)
     {
-        if (!this.Bardings.TryGetRow(barding_id, out var barding))
+        if (this.Bardings.TryGetRow(barding_id, out var barding))
         {
-            return 0;
+            switch (slot)
+            {
+                case BardingSlot.Head:
+                    return barding.IconHead;
+                case BardingSlot.Body:
+                    return barding.IconBody;
+                case BardingSlot.Legs:
+                    return barding.IconLegs;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(slot));
+            }
         }
 
-        switch (slot)
-        {
-            case BardingSlot.Head:
-                return barding.IconHead;
-            case BardingSlot.Body:
-                return barding.IconBody;
-            case BardingSlot.Legs:
-                return barding.IconLegs;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(slot));
-        }
+        return 0;
     }
 
     public bool TryFindReasonNotWearable(Outfit outfit, [NotNullWhen(true)] out string? reason)
@@ -119,23 +119,18 @@ public sealed class BardingCatalog
         if (!Chocobo.Owns(barding_id))
         {
             reason = $"This character doesn't own {this.NameOf(barding_id)}";
-            return true;
         }
-
-        if (!this.Bardings.TryGetRow(barding_id, out var barding))
+        else if (this.Bardings.TryGetRow(barding_id, out var barding))
         {
-            return false;
+            var grandCompany = barding.GrandCompany;
+            if (grandCompany.RowId != 0 &&
+                !Chocobo.IsInGrandCompany(grandCompany.RowId))
+            {
+                reason = $"{this.NameOf(barding_id)} is only for this Grand Company: {grandCompany.Value.Name.ExtractText()}";
+            }
         }
 
-        var grandCompany = barding.GrandCompany;
-        if (grandCompany.RowId == 0 ||
-            Chocobo.IsInGrandCompany(grandCompany.RowId))
-        {
-            return false;
-        }
-
-        reason = $"{this.NameOf(barding_id)} is only for this Grand Company: {grandCompany.Value.Name.ExtractText()}";
-        return true;
+        return reason != null;
     }
 
     #endregion

@@ -38,14 +38,14 @@ public sealed class PieceIcons
         }
 
         ImGui.BeginGroup();
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(MathF.Max(0, GetIconSize() - ImGui.CalcTextSize(slot.ToString()).X) / 2));
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(MathF.Max(0, UnscaledIconSize * ImGuiHelpers.GlobalScale - ImGui.CalcTextSize(slot.ToString()).X) / 2));
     }
 
     public void EndPieceWithIcon(Outfit outfit, BardingSlot slot)
     {
         var barding = outfit.PieceFor(slot);
         var icon = this.Catalog.IconOf(barding, slot);
-        var size = new Vector2(GetIconSize());
+        var size = new Vector2(UnscaledIconSize * ImGuiHelpers.GlobalScale);
         if (icon != 0)
         {
             ImGui.Image(this.TextureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty().Handle, size);
@@ -58,11 +58,6 @@ public sealed class PieceIcons
 
         Tooltip.ShowOnHover(this.Catalog.NameOf(barding));
         ImGui.EndGroup();
-    }
-
-    private static float GetIconSize()
-    {
-        return UnscaledIconSize * ImGuiHelpers.GlobalScale;
     }
 
     #endregion
