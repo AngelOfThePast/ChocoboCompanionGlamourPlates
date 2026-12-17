@@ -5,13 +5,14 @@ using Dalamud.Interface.Utility;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPage
+public sealed class PlatesSettingsPage : SettingsPage
 {
     #region Fields
 
     private const float NumberInputWidth = 50;
 
-    private readonly PlateEditor PlateEditor = new(configuration);
+    private readonly Configuration Configuration;
+    private readonly PlateEditor PlateEditor;
     private Guid? EditedPlateId;
     private int EditedNumber;
 
@@ -23,21 +24,31 @@ public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPa
 
     #endregion
 
+    #region Constructors
+
+    public PlatesSettingsPage(Configuration configuration)
+    {
+        this.Configuration = configuration;
+        this.PlateEditor = new PlateEditor(configuration);
+    }
+
+    #endregion
+
     #region Methods
 
     public override void Draw()
     {
-        var chosenSortOrder = SortOptions.Draw("Sort plates", configuration.PlateSortOrder);
-        if (chosenSortOrder != configuration.PlateSortOrder)
+        var chosenSortOrder = SortOptions.Draw("Sort plates", this.Configuration.PlateSortOrder);
+        if (chosenSortOrder != this.Configuration.PlateSortOrder)
         {
-            configuration.PlateSortOrder = chosenSortOrder;
-            configuration.Save();
+            this.Configuration.PlateSortOrder = chosenSortOrder;
+            this.Configuration.Save();
         }
 
         ImGui.Separator();
         ImGui.TextUnformatted("Your plates");
         ImGui.TextDisabled("Changing a number swaps the two plates.");
-        foreach (var plate in configuration.Plates.OrderBy(p => p.Number)
+        foreach (var plate in this.Configuration.Plates.OrderBy(p => p.Number)
                                                   .ToList())
         {
             ImGui.PushID(plate.Id.ToString());
@@ -62,7 +73,7 @@ public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPa
                 if (this.EditedNumber >= 1 &&
                     this.EditedNumber != plate.Number)
                 {
-                    configuration.SwapPlateNumber(plate, this.EditedNumber);
+                    this.Configuration.SwapPlateNumber(plate, this.EditedNumber);
                 }
             }
 

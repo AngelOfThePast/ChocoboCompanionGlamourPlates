@@ -19,7 +19,7 @@ public sealed class Configuration : IPluginConfiguration
 
     public int Version { get; set; } = 1;
     public List<GlamourPlate> Plates { get; set; } = [];
-    public Guid? SelectedSetId { get; set; }
+    public Guid? SelectedGlamourId { get; set; }
     public PlateSortOrder PlateSortOrder { get; set; }
     public SetSortOrder SetSortOrder { get; set; }
     public bool HideDisabledSets { get; set; }

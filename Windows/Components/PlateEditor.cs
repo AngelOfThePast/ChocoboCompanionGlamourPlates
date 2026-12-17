@@ -4,16 +4,26 @@ using Dalamud.Interface.Utility;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class PlateEditor(Configuration configuration)
+public sealed class PlateEditor
 {
     #region Fields
 
     private const int MaxNameLength = 40;
     private const float NameInputWidth = 200;
 
+    private readonly Configuration Configuration;
     private GlamourPlate? RenamingPlate;
     private string RenameText = string.Empty;
     private bool ShouldFocusNameInput;
+
+    #endregion
+
+    #region Constructors
+
+    public PlateEditor(Configuration configuration)
+    {
+        this.Configuration = configuration;
+    }
 
     #endregion
 
@@ -48,7 +58,7 @@ public sealed class PlateEditor(Configuration configuration)
         if (newName.Length > 0)
         {
             this.RenamingPlate.Name = newName;
-            configuration.Save();
+            this.Configuration.Save();
         }
 
         this.RenamingPlate = null;
@@ -69,7 +79,7 @@ public sealed class PlateEditor(Configuration configuration)
         if (Buttons.DrawIcon(FontAwesomeIcon.Trash, "Hold Ctrl and click to delete") &&
             ImGui.GetIO().KeyCtrl)
         {
-            configuration.RemovePlate(plate);
+            this.Configuration.RemovePlate(plate);
         }
     }
 

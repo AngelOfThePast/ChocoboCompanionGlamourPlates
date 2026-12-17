@@ -4,7 +4,7 @@ using Dalamud.Interface.Utility;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class SearchBox(string hint)
+public sealed class SearchBox
 {
     #region Fields
 
@@ -12,7 +12,17 @@ public sealed class SearchBox(string hint)
     private const float UnscaledWidth = 200;
     private const float FullWidth = -1;
 
+    private readonly string Hint;
     private string Text = string.Empty;
+
+    #endregion
+
+    #region Constructors
+
+    public SearchBox(string hint)
+    {
+        this.Hint = hint;
+    }
 
     #endregion
 
@@ -42,7 +52,7 @@ public sealed class SearchBox(string hint)
 
     private void DrawInput()
     {
-        ImGui.InputTextWithHint("##search", hint, ref this.Text, MaxLength);
+        ImGui.InputTextWithHint("##search", this.Hint, ref this.Text, MaxLength);
     }
 
     #endregion

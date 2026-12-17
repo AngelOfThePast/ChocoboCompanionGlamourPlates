@@ -7,11 +7,23 @@ using Dalamud.Plugin.Services;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class PieceIcons(BardingCatalog barding_catalog, ITextureProvider texture_provider)
+public sealed class PieceIcons
 {
     #region Fields
 
     private const float UnscaledIconSize = 55;
+
+    private readonly BardingCatalog BardingCatalog;
+    private readonly ITextureProvider TextureProvider;
+    #endregion
+
+    #region Constructors
+
+    public PieceIcons(BardingCatalog barding_catalog, ITextureProvider texture_provider)
+    {
+        this.BardingCatalog = barding_catalog;
+        this.TextureProvider = texture_provider;
+    }
 
     #endregion
 
@@ -31,11 +43,11 @@ public sealed class PieceIcons(BardingCatalog barding_catalog, ITextureProvider 
     public void EndPieceWithIcon(Outfit outfit, BardingSlot slot)
     {
         var barding = outfit.PieceFor(slot);
-        var icon = barding_catalog.IconOf(barding, slot);
+        var icon = this.BardingCatalog.IconOf(barding, slot);
         var size = new Vector2(GetIconSize());
         if (icon != 0)
         {
-            ImGui.Image(texture_provider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty().Handle, size);
+            ImGui.Image(this.TextureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty().Handle, size);
         }
         else
         {
@@ -43,7 +55,7 @@ public sealed class PieceIcons(BardingCatalog barding_catalog, ITextureProvider 
             ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), ImGui.GetColorU32(ImGuiCol.Border));
         }
 
-        Tooltip.ShowOnHover(barding_catalog.NameOf(barding));
+        Tooltip.ShowOnHover(this.BardingCatalog.NameOf(barding));
         ImGui.EndGroup();
     }
 
