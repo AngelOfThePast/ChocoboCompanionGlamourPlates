@@ -45,6 +45,11 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     public void PutOnPieceFrom(Outfit outfit, BardingSlot slot)
     {
+        if (!this.IsOpen)
+        {
+            return;
+        }
+
         var wornPiece = Chocobo.ReadWornBarding().PieceFor(slot);
         var piece = outfit.PieceFor(slot);
         if (piece == wornPiece)
@@ -52,35 +57,24 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
             return;
         }
 
+        var pieceToPick = piece;
         if (piece == Chocobo.NoBarding)
         {
             // The game takes a piece off when the piece being worn is picked again.
-            this.Pick(slot, wornPiece);
+            pieceToPick = wornPiece;
         }
-        else
-        {
-            this.Pick(slot, piece);
-        }
+
+        var values = stackalloc AtkValue[PickBardingValueCount];
+        values[0].SetInt(PickBardingEvent);
+        values[1].SetInt((int)slot);
+        values[2].SetInt(pieceToPick);
+        ((AtkUnitBase*)this.Addon.Address)->FireCallback(PickBardingValueCount, values, true);
     }
 
     public bool TryGetOpenSlot(out BardingSlot slot)
     {
         slot = this.OpenSlot.GetValueOrDefault();
         return this.OpenSlot.HasValue;
-    }
-
-    private void Pick(BardingSlot slot, byte barding)
-    {
-        if (!this.IsOpen)
-        {
-            return;
-        }
-
-        var values = stackalloc AtkValue[PickBardingValueCount];
-        values[0].SetInt(PickBardingEvent);
-        values[1].SetInt((int)slot);
-        values[2].SetInt(barding);
-        ((AtkUnitBase*)this.Addon.Address)->FireCallback(PickBardingValueCount, values, true);
     }
 
     private void OnCompanionWindowEvent(AgentEvent type, AgentArgs args)

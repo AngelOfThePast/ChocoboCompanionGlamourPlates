@@ -9,8 +9,8 @@ public sealed class SearchBox
     #region Fields
 
     private const int MaxLength = 40;
-    private const float UnscaledWidth = 200;
-    private const float FullWidth = -1;
+    public const float UnscaledWidth = 200;
+    public const float FullWidth = -1;
 
     private readonly string Hint;
     private string Text = string.Empty;
@@ -28,16 +28,10 @@ public sealed class SearchBox
 
     #region Methods
 
-    public void Draw()
+    public void Draw(float width)
     {
-        ImGui.SetNextItemWidth(UnscaledWidth * ImGuiHelpers.GlobalScale);
-        this.DrawInput();
-    }
-
-    public void DrawFullWidth()
-    {
-        ImGui.SetNextItemWidth(FullWidth);
-        this.DrawInput();
+        ImGui.SetNextItemWidth(width);
+        ImGui.InputTextWithHint("##search", this.Hint, ref this.Text, MaxLength);
     }
 
     public void Clear()
@@ -48,11 +42,6 @@ public sealed class SearchBox
     public bool Matches(Glamour glamour)
     {
         return glamour.Name.Contains(this.Text.Trim(), StringComparison.OrdinalIgnoreCase);
-    }
-
-    private void DrawInput()
-    {
-        ImGui.InputTextWithHint("##search", this.Hint, ref this.Text, MaxLength);
     }
 
     #endregion

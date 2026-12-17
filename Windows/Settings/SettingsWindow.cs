@@ -20,10 +20,10 @@ public sealed class SettingsWindow : Window
 
     #region Constructors
 
-    public SettingsWindow(Configuration configuration, BardingCatalog barding_catalog) : base("Chocobo Glamour Plate Settings", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
+    public SettingsWindow(Configuration saved_settings, BardingCatalog catalog) : base("Chocobo Glamour Plate Settings", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
     {
-        this.PlatesPage = new PlatesSettingsPage(configuration);
-        this.SetsPage = new SetsSettingsPage(configuration, barding_catalog);
+        this.PlatesPage = new PlatesSettingsPage(saved_settings);
+        this.SetsPage = new SetsSettingsPage(saved_settings, catalog);
         this.OpenPage = this.PlatesPage;
     }
 
@@ -47,8 +47,13 @@ public sealed class SettingsWindow : Window
     {
         if (ImGui.BeginChild("sidebar", SidebarSize * ImGuiHelpers.GlobalScale, true))
         {
-            this.DrawSidebarEntry(this.PlatesPage);
-            this.DrawSidebarEntry(this.SetsPage);
+            foreach (var page in new[] { this.PlatesPage, this.SetsPage })
+            {
+                if (ImGui.Selectable(page.Title, page == this.OpenPage))
+                {
+                    this.OpenPage = page;
+                }
+            }
         }
 
         ImGui.EndChild();
@@ -60,14 +65,6 @@ public sealed class SettingsWindow : Window
         }
 
         ImGui.EndChild();
-    }
-
-    private void DrawSidebarEntry(SettingsPage page)
-    {
-        if (ImGui.Selectable(page.Title, page == this.OpenPage))
-        {
-            this.OpenPage = page;
-        }
     }
 
     #endregion

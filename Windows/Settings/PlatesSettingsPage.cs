@@ -11,8 +11,8 @@ public sealed class PlatesSettingsPage : SettingsPage
 
     private const float NumberInputWidth = 50;
 
-    private readonly Configuration Configuration;
-    private readonly PlateEditor PlateEditor;
+    private readonly Configuration SavedSettings;
+    private readonly PlateEditor Editor;
     private Guid? EditedPlateId;
     private int EditedNumber;
 
@@ -26,10 +26,10 @@ public sealed class PlatesSettingsPage : SettingsPage
 
     #region Constructors
 
-    public PlatesSettingsPage(Configuration configuration)
+    public PlatesSettingsPage(Configuration saved_settings)
     {
-        this.Configuration = configuration;
-        this.PlateEditor = new PlateEditor(configuration);
+        this.SavedSettings = saved_settings;
+        this.Editor = new PlateEditor(saved_settings);
     }
 
     #endregion
@@ -38,18 +38,18 @@ public sealed class PlatesSettingsPage : SettingsPage
 
     public override void Draw()
     {
-        var chosenSortOrder = SortOptions.Draw("Sort plates", this.Configuration.PlateSortOrder);
-        if (chosenSortOrder != this.Configuration.PlateSortOrder)
+        var chosenSortOrder = SortOptions.Draw("Sort plates", this.SavedSettings.PlateOrder);
+        if (chosenSortOrder != this.SavedSettings.PlateOrder)
         {
-            this.Configuration.PlateSortOrder = chosenSortOrder;
-            this.Configuration.Save();
+            this.SavedSettings.PlateOrder = chosenSortOrder;
+            this.SavedSettings.Save();
         }
 
         ImGui.Separator();
         ImGui.TextUnformatted("Your plates");
         ImGui.TextDisabled("Changing a number swaps the two plates.");
-        foreach (var plate in this.Configuration.Plates.OrderBy(p => p.Number)
-                                                  .ToList())
+        foreach (var plate in this.SavedSettings.Plates.OrderBy(p => p.Number)
+                                                       .ToList())
         {
             ImGui.PushID(plate.Id.ToString());
 
@@ -73,20 +73,20 @@ public sealed class PlatesSettingsPage : SettingsPage
                 if (this.EditedNumber >= 1 &&
                     this.EditedNumber != plate.Number)
                 {
-                    this.Configuration.SwapPlateNumber(plate, this.EditedNumber);
+                    this.SavedSettings.SwapPlateNumber(plate, this.EditedNumber);
                 }
             }
 
             ImGui.SameLine();
-            this.PlateEditor.DrawRenameButton(plate);
+            this.Editor.DrawRenameButton(plate);
 
             ImGui.SameLine();
-            this.PlateEditor.DrawDeleteButton(plate);
+            this.Editor.DrawDeleteButton(plate);
 
             ImGui.SameLine();
-            if (this.PlateEditor.IsRenaming(plate))
+            if (this.Editor.IsRenaming(plate))
             {
-                this.PlateEditor.DrawNameInput();
+                this.Editor.DrawNameInput();
             }
             else
             {

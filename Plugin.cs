@@ -14,10 +14,10 @@ public sealed class Plugin : IDalamudPlugin
 
     private readonly IDalamudPluginInterface PluginInterface;
     private readonly ICommandManager CommandManager;
-    private readonly WindowSystem WindowSystem = new("ChocoboCompanionGlamourPlates");
-    private readonly BardingList BardingList;
-    private readonly LargeText LargeText;
-    private readonly SettingsWindow SettingsWindow;
+    private readonly WindowSystem Windows = new("ChocoboCompanionGlamourPlates");
+    private readonly BardingList BardingListWindow;
+    private readonly LargeText LargeFont;
+    private readonly SettingsWindow SettingsScreen;
 
     #endregion
 
@@ -27,18 +27,18 @@ public sealed class Plugin : IDalamudPlugin
     {
         this.PluginInterface = plugin_interface;
         this.CommandManager = command_manager;
-        var configuration = Configuration.Load(plugin_interface);
-        var bardingCatalog = new BardingCatalog(data_manager);
-        var glamourSelection = new GlamourSelection(configuration, bardingCatalog);
-        this.BardingList = new BardingList(game_gui, agent_lifecycle);
-        this.SettingsWindow = new SettingsWindow(configuration, bardingCatalog);
-        this.LargeText = new LargeText(plugin_interface);
-        var pieceIcons = new PieceIcons(bardingCatalog, texture_provider);
-        this.WindowSystem.AddWindow(new MainWindow(new GameWindow(game_gui, "Buddy"), this.BardingList, configuration, new PlatesTab(configuration, this.SettingsWindow, glamourSelection, bardingCatalog, pieceIcons, this.LargeText), new SetsTab(configuration, this.SettingsWindow, glamourSelection, bardingCatalog, pieceIcons, this.LargeText)));
-        this.WindowSystem.AddWindow(this.SettingsWindow);
-        this.WindowSystem.AddWindow(new ApplyButton(this.BardingList, glamourSelection, bardingCatalog));
-        plugin_interface.UiBuilder.Draw += this.WindowSystem.Draw;
-        plugin_interface.UiBuilder.OpenConfigUi += this.SettingsWindow.Toggle;
+        var savedSettings = Configuration.Load(plugin_interface);
+        var catalog = new BardingCatalog(data_manager);
+        var selection = new GlamourSelection(savedSettings, catalog);
+        this.BardingListWindow = new BardingList(game_gui, agent_lifecycle);
+        this.SettingsScreen = new SettingsWindow(savedSettings, catalog);
+        this.LargeFont = new LargeText(plugin_interface);
+        var icons = new PieceIcons(catalog, texture_provider);
+        this.Windows.AddWindow(new MainWindow(new GameWindow(game_gui, "Buddy"), this.BardingListWindow, savedSettings, new PlatesTab(savedSettings, this.SettingsScreen, selection, catalog, icons, this.LargeFont), new SetsTab(savedSettings, this.SettingsScreen, selection, catalog, icons, this.LargeFont)));
+        this.Windows.AddWindow(this.SettingsScreen);
+        this.Windows.AddWindow(new ApplyButton(this.BardingListWindow, selection, catalog));
+        plugin_interface.UiBuilder.Draw += this.Windows.Draw;
+        plugin_interface.UiBuilder.OpenConfigUi += this.SettingsScreen.Toggle;
         command_manager.AddHandler(SettingsCommand, new CommandInfo(this.OnSettingsCommand) { HelpMessage = "Opens the settings for sorting and hiding." });
         command_manager.AddHandler(ShortSettingsCommand, new CommandInfo(this.OnSettingsCommand) { HelpMessage = $"Same as {SettingsCommand}." });
     }
@@ -51,16 +51,16 @@ public sealed class Plugin : IDalamudPlugin
     {
         this.CommandManager.RemoveHandler(SettingsCommand);
         this.CommandManager.RemoveHandler(ShortSettingsCommand);
-        this.PluginInterface.UiBuilder.Draw -= this.WindowSystem.Draw;
-        this.PluginInterface.UiBuilder.OpenConfigUi -= this.SettingsWindow.Toggle;
-        this.WindowSystem.RemoveAllWindows();
-        this.LargeText.Dispose();
-        this.BardingList.Dispose();
+        this.PluginInterface.UiBuilder.Draw -= this.Windows.Draw;
+        this.PluginInterface.UiBuilder.OpenConfigUi -= this.SettingsScreen.Toggle;
+        this.Windows.RemoveAllWindows();
+        this.LargeFont.Dispose();
+        this.BardingListWindow.Dispose();
     }
 
     private void OnSettingsCommand(string command, string arguments)
     {
-        this.SettingsWindow.Toggle();
+        this.SettingsScreen.Toggle();
     }
 
     #endregion

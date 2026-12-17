@@ -11,7 +11,7 @@ public sealed class PlateEditor
     private const int MaxNameLength = 40;
     private const float NameInputWidth = 200;
 
-    private readonly Configuration Configuration;
+    private readonly Configuration SavedSettings;
     private GlamourPlate? RenamingPlate;
     private string RenameText = string.Empty;
     private bool ShouldFocusNameInput;
@@ -20,9 +20,9 @@ public sealed class PlateEditor
 
     #region Constructors
 
-    public PlateEditor(Configuration configuration)
+    public PlateEditor(Configuration saved_settings)
     {
-        this.Configuration = configuration;
+        this.SavedSettings = saved_settings;
     }
 
     #endregion
@@ -58,7 +58,7 @@ public sealed class PlateEditor
         if (newName.Length > 0)
         {
             this.RenamingPlate.Name = newName;
-            this.Configuration.Save();
+            this.SavedSettings.Save();
         }
 
         this.RenamingPlate = null;
@@ -79,7 +79,7 @@ public sealed class PlateEditor
         if (Buttons.DrawIcon(FontAwesomeIcon.Trash, "Hold Ctrl and click to delete") &&
             ImGui.GetIO().KeyCtrl)
         {
-            this.Configuration.RemovePlate(plate);
+            this.SavedSettings.RemovePlate(plate);
         }
     }
 

@@ -20,8 +20,8 @@ public sealed class Configuration : IPluginConfiguration
     public int Version { get; set; } = 1;
     public List<GlamourPlate> Plates { get; set; } = [];
     public Guid? SelectedGlamourId { get; set; }
-    public PlateSortOrder PlateSortOrder { get; set; }
-    public SetSortOrder SetSortOrder { get; set; }
+    public PlateSortOrder PlateOrder { get; set; }
+    public SetSortOrder SetOrder { get; set; }
     public bool HideDisabledSets { get; set; }
     public List<Guid> HiddenSetIds { get; set; } = [];
 
@@ -31,11 +31,11 @@ public sealed class Configuration : IPluginConfiguration
 
     public static Configuration Load(IDalamudPluginInterface plugin_interface)
     {
-        var configuration = (Configuration?)plugin_interface.GetPluginConfig() ?? new Configuration();
+        var savedSettings = (Configuration?)plugin_interface.GetPluginConfig() ?? new Configuration();
 
-        configuration.PluginInterface = plugin_interface;
-        configuration.CloseNumberGaps();
-        return configuration;
+        savedSettings.PluginInterface = plugin_interface;
+        savedSettings.CloseNumberGaps();
+        return savedSettings;
     }
 
     public void Save()

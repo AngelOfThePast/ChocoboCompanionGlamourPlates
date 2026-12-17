@@ -8,8 +8,8 @@ public sealed class MainWindow : Window
     #region Fields
 
     private readonly GameWindow CompanionWindow;
-    private readonly BardingList BardingList;
-    private readonly Configuration Configuration;
+    private readonly BardingList BardingListWindow;
+    private readonly Configuration SavedSettings;
     private readonly GlamourTab PlatesTab;
     private readonly GlamourTab SetsTab;
 
@@ -17,11 +17,11 @@ public sealed class MainWindow : Window
 
     #region Constructors
 
-    public MainWindow(GameWindow companion_window, BardingList barding_list, Configuration configuration, GlamourTab plates_tab, GlamourTab sets_tab) : base("Companion Glamour Plates", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse)
+    public MainWindow(GameWindow companion_window, BardingList barding_list_window, Configuration saved_settings, GlamourTab plates_tab, GlamourTab sets_tab) : base("Companion Glamour Plates", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse)
     {
         this.CompanionWindow = companion_window;
-        this.BardingList = barding_list;
-        this.Configuration = configuration;
+        this.BardingListWindow = barding_list_window;
+        this.SavedSettings = saved_settings;
         this.PlatesTab = plates_tab;
         this.SetsTab = sets_tab;
         this.IsOpen = true;
@@ -37,7 +37,7 @@ public sealed class MainWindow : Window
     public override bool DrawConditions()
     {
         return this.CompanionWindow.IsOpen &&
-               !this.BardingList.IsOpen;
+               !this.BardingListWindow.IsOpen;
     }
 
     public override void PreDraw()
@@ -48,22 +48,20 @@ public sealed class MainWindow : Window
     // ImGui keeps the tab order a tab bar started with, so each order gets its own tab bar.
     public override void Draw()
     {
-        if (this.Configuration.Plates.Count > 0)
+        var tabBarId = "setsFirst";
+        var firstTab = this.SetsTab;
+        var secondTab = this.PlatesTab;
+        if (this.SavedSettings.Plates.Count > 0)
         {
-            DrawTabs("platesFirst", this.PlatesTab, this.SetsTab);
+            tabBarId = "platesFirst";
+            firstTab = this.PlatesTab;
+            secondTab = this.SetsTab;
         }
-        else
-        {
-            DrawTabs("setsFirst", this.SetsTab, this.PlatesTab);
-        }
-    }
 
-    private static void DrawTabs(string id, GlamourTab first_tab, GlamourTab second_tab)
-    {
-        if (ImGui.BeginTabBar(id))
+        if (ImGui.BeginTabBar(tabBarId))
         {
-            first_tab.Draw();
-            second_tab.Draw();
+            firstTab.Draw();
+            secondTab.Draw();
             ImGui.EndTabBar();
         }
     }

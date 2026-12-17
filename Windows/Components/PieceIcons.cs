@@ -13,15 +13,16 @@ public sealed class PieceIcons
 
     private const float UnscaledIconSize = 55;
 
-    private readonly BardingCatalog BardingCatalog;
+    private readonly BardingCatalog Catalog;
     private readonly ITextureProvider TextureProvider;
+
     #endregion
 
     #region Constructors
 
-    public PieceIcons(BardingCatalog barding_catalog, ITextureProvider texture_provider)
+    public PieceIcons(BardingCatalog catalog, ITextureProvider texture_provider)
     {
-        this.BardingCatalog = barding_catalog;
+        this.Catalog = catalog;
         this.TextureProvider = texture_provider;
     }
 
@@ -43,7 +44,7 @@ public sealed class PieceIcons
     public void EndPieceWithIcon(Outfit outfit, BardingSlot slot)
     {
         var barding = outfit.PieceFor(slot);
-        var icon = this.BardingCatalog.IconOf(barding, slot);
+        var icon = this.Catalog.IconOf(barding, slot);
         var size = new Vector2(GetIconSize());
         if (icon != 0)
         {
@@ -55,7 +56,7 @@ public sealed class PieceIcons
             ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), ImGui.GetColorU32(ImGuiCol.Border));
         }
 
-        Tooltip.ShowOnHover(this.BardingCatalog.NameOf(barding));
+        Tooltip.ShowOnHover(this.Catalog.NameOf(barding));
         ImGui.EndGroup();
     }
 

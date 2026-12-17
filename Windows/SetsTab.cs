@@ -9,10 +9,10 @@ public sealed class SetsTab : GlamourTab
 {
     #region Fields
 
-    private readonly Configuration Configuration;
-    private readonly SettingsWindow SettingsWindow;
-    private readonly GlamourSelection GlamourSelection;
-    private readonly BardingCatalog BardingCatalog;
+    private readonly Configuration SavedSettings;
+    private readonly SettingsWindow SettingsScreen;
+    private readonly GlamourSelection Selection;
+    private readonly BardingCatalog Catalog;
 
     #endregion
 
@@ -20,7 +20,7 @@ public sealed class SetsTab : GlamourTab
 
     protected override string Title => "Sets";
 
-    protected override SearchBox SearchBox { get; } = new("Search sets");
+    protected override SearchBox Search { get; } = new("Search sets");
 
     protected override string EmptyMessage => "No sets to show.";
 
@@ -28,12 +28,12 @@ public sealed class SetsTab : GlamourTab
 
     #region Constructors
 
-    public SetsTab(Configuration configuration, SettingsWindow settings_window, GlamourSelection glamour_selection, BardingCatalog barding_catalog, PieceIcons piece_icons, LargeText large_text) : base(piece_icons, large_text)
+    public SetsTab(Configuration saved_settings, SettingsWindow settings_screen, GlamourSelection selection, BardingCatalog catalog, PieceIcons icons, LargeText large_font) : base(icons, large_font)
     {
-        this.Configuration = configuration;
-        this.SettingsWindow = settings_window;
-        this.GlamourSelection = glamour_selection;
-        this.BardingCatalog = barding_catalog;
+        this.SavedSettings = saved_settings;
+        this.SettingsScreen = settings_screen;
+        this.Selection = selection;
+        this.Catalog = catalog;
     }
 
     #endregion
@@ -42,59 +42,59 @@ public sealed class SetsTab : GlamourTab
 
     protected override IReadOnlyList<Glamour> FindGlamours()
     {
-        return this.BardingCatalog.GetOwnedSets(this.Configuration.SetSortOrder)
-                                  .Where(s => !this.Configuration.HiddenSetIds.Contains(s.Id) &&
-                                              (!this.Configuration.HideDisabledSets ||
-                                               !this.IsGreyedOut(s)))
-                                  .ToList<Glamour>();
+        return this.Catalog.GetOwnedSets(this.SavedSettings.SetOrder)
+                           .Where(s => !this.SavedSettings.HiddenSetIds.Contains(s.Id) &&
+                                       (!this.SavedSettings.HideDisabledSets ||
+                                        !this.IsGreyedOut(s)))
+                           .ToList<Glamour>();
     }
 
     protected override void DrawToolbarButtons()
     {
         if (Buttons.DrawIcon(FontAwesomeIcon.Cog, "Sort or hide sets"))
         {
-            this.SettingsWindow.OpenSets();
+            this.SettingsScreen.OpenSets();
         }
     }
 
     protected override bool IsGreyedOut(Glamour glamour)
     {
-        return this.BardingCatalog.TryFindReasonNotWearable(glamour, out _);
+        return this.Catalog.TryFindReasonNotWearable(glamour, out _);
     }
 
     protected override void DrawButtons(Glamour glamour)
     {
-        this.CenteredRows.StartRow("buttons");
+        this.RowCentering.StartRow("buttons");
 
-        if (this.GlamourSelection.IsCurrent(glamour))
+        if (this.Selection.IsCurrent(glamour))
         {
             Buttons.DrawDisabledText(SelectLabel, "Already chosen, at the top of Glamour Plates");
         }
-        else if (this.BardingCatalog.TryFindReasonNotWearable(glamour, out var reasonNotWearable))
+        else if (this.Catalog.TryFindReasonNotWearable(glamour, out var reasonNotWearable))
         {
             Buttons.DrawDisabledText(SelectLabel, reasonNotWearable);
         }
         else if (Buttons.DrawText(SelectLabel, "Use this set and show it at the top of Glamour Plates"))
         {
-            this.GlamourSelection.Select(glamour);
+            this.Selection.Select(glamour);
         }
 
         ImGui.SameLine();
-        if (this.Configuration.Plates.Exists(p => p.Name == glamour.Name &&
+        if (this.SavedSettings.Plates.Exists(p => p.Name == glamour.Name &&
                                                   p.HasSamePieces(glamour)))
         {
             Buttons.DrawDisabledIcon(FontAwesomeIcon.Plus, "Already in your glamour plates");
         }
         else if (Buttons.DrawIcon(FontAwesomeIcon.Plus, "Add this set to your glamour plates"))
         {
-            var newPlate = this.Configuration.AddPlate(glamour, glamour.Name);
-            if (this.GlamourSelection.IsCurrent(glamour))
+            var newPlate = this.SavedSettings.AddPlate(glamour, glamour.Name);
+            if (this.Selection.IsCurrent(glamour))
             {
-                this.GlamourSelection.Select(newPlate);
+                this.Selection.Select(newPlate);
             }
         }
 
-        this.CenteredRows.EndRow();
+        this.RowCentering.EndRow();
     }
 
     #endregion

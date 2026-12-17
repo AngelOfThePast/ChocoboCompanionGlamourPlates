@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
 
 namespace ChocoboCompanionGlamourPlates;
 
@@ -11,9 +12,9 @@ public abstract class GlamourTab
 
     protected const string SelectLabel = "Apply Glamour";
 
-    private readonly ScrollArea ScrollArea = new();
-    private readonly PieceIcons PieceIcons;
-    private readonly LargeText LargeText;
+    private readonly ScrollArea ScrollingList = new();
+    private readonly PieceIcons Icons;
+    private readonly LargeText LargeFont;
 
     #endregion
 
@@ -23,18 +24,18 @@ public abstract class GlamourTab
 
     protected abstract string EmptyMessage { get; }
 
-    protected CenteredRows CenteredRows { get; } = new();
+    protected CenteredRows RowCentering { get; } = new();
 
-    protected abstract SearchBox SearchBox { get; }
+    protected abstract SearchBox Search { get; }
 
     #endregion
 
     #region Constructors
 
-    protected GlamourTab(PieceIcons piece_icons, LargeText large_text)
+    protected GlamourTab(PieceIcons icons, LargeText large_font)
     {
-        this.PieceIcons = piece_icons;
-        this.LargeText = large_text;
+        this.Icons = icons;
+        this.LargeFont = large_font;
     }
 
     #endregion
@@ -48,20 +49,20 @@ public abstract class GlamourTab
             return;
         }
 
-        this.CenteredRows.StartFrame();
-        this.CenteredRows.StartRow("toolbar");
-        this.SearchBox.Draw();
+        this.RowCentering.StartFrame();
+        this.RowCentering.StartRow("toolbar");
+        this.Search.Draw(SearchBox.UnscaledWidth * ImGuiHelpers.GlobalScale);
         ImGui.SameLine();
         this.DrawToolbarButtons();
-        this.CenteredRows.EndRow();
+        this.RowCentering.EndRow();
         ImGui.Separator();
 
-        if (this.ScrollArea.Start(this.CenteredRows.WidestRow))
+        if (this.ScrollingList.Start(this.RowCentering.WidestRow))
         {
             this.DrawGlamours();
         }
 
-        this.ScrollArea.End();
+        this.ScrollingList.End();
         ImGui.EndTabItem();
     }
 
@@ -78,7 +79,7 @@ public abstract class GlamourTab
 
     protected virtual void DrawName(Glamour glamour)
     {
-        this.LargeText.Draw(glamour.Name);
+        this.LargeFont.Draw(glamour.Name);
     }
 
     protected virtual void DrawPieceLabel(Glamour glamour, BardingSlot slot)
@@ -89,17 +90,19 @@ public abstract class GlamourTab
     private void DrawGlamours()
     {
         var glamours = this.FindGlamours();
-        if (glamours.Count == 0)
-        {
-            this.DrawMessage(this.EmptyMessage);
-            return;
-        }
-
-        var matchingGlamours = glamours.Where(this.SearchBox.Matches)
+        var matchingGlamours = glamours.Where(this.Search.Matches)
                                        .ToList();
         if (matchingGlamours.Count == 0)
         {
-            this.DrawMessage("Nothing matches your search.");
+            var message = "Nothing matches your search.";
+            if (glamours.Count == 0)
+            {
+                message = this.EmptyMessage;
+            }
+
+            this.RowCentering.StartRow("message");
+            ImGui.TextDisabled(message);
+            this.RowCentering.EndRow();
             return;
         }
 
@@ -114,32 +117,25 @@ public abstract class GlamourTab
             ImGui.Spacing();
             ImGui.BeginDisabled(this.IsGreyedOut(glamour));
 
-            this.CenteredRows.StartRow("name");
+            this.RowCentering.StartRow("name");
             this.DrawName(glamour);
-            this.CenteredRows.EndRow();
+            this.RowCentering.EndRow();
 
-            this.CenteredRows.StartRow("pieces");
+            this.RowCentering.StartRow("pieces");
             foreach (var slot in Enum.GetValues<BardingSlot>())
             {
-                this.PieceIcons.StartPiece(slot);
+                this.Icons.StartPiece(slot);
                 this.DrawPieceLabel(glamour, slot);
-                this.PieceIcons.EndPieceWithIcon(glamour, slot);
+                this.Icons.EndPieceWithIcon(glamour, slot);
             }
 
-            this.CenteredRows.EndRow();
+            this.RowCentering.EndRow();
 
             ImGui.EndDisabled();
             this.DrawButtons(glamour);
             ImGui.Spacing();
             ImGui.PopID();
         }
-    }
-
-    private void DrawMessage(string message)
-    {
-        this.CenteredRows.StartRow("message");
-        ImGui.TextDisabled(message);
-        this.CenteredRows.EndRow();
     }
 
     #endregion
