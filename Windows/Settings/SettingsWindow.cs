@@ -1,4 +1,3 @@
-using System;
 using System.Numerics;
 using ChocoboCompanionGlamourPlates.Barding;
 using ChocoboCompanionGlamourPlates.Settings;
@@ -30,47 +29,54 @@ public sealed class SettingsWindow : Window
         Sets,
     }
 
-    public void OpenPlates() => Open(SettingsPage.Plates);
-
-    public void OpenSets() => Open(SettingsPage.Sets);
-
-    public override void Draw()
+    public void OpenPlates()
     {
-        DrawChild("sidebar", SidebarSize, DrawSidebar);
-        ImGui.SameLine();
-        DrawChild("page", PageSize, DrawOpenPage);
-    }
-
-    private void Open(SettingsPage page)
-    {
-        openPage = page;
+        openPage = SettingsPage.Plates;
         IsOpen = true;
     }
 
-    private static void DrawChild(string id, Vector2 size, Action drawContent)
+    public void OpenSets()
     {
-        if (ImGui.BeginChild(id, size * ImGuiHelpers.GlobalScale, true))
-            drawContent();
-        ImGui.EndChild();
+        openPage = SettingsPage.Sets;
+        IsOpen = true;
     }
 
-    private void DrawSidebar()
+    public override void Draw()
     {
-        DrawSidebarEntry("Glamour Plates", SettingsPage.Plates);
-        DrawSidebarEntry("Sets", SettingsPage.Sets);
+        if (ImGui.BeginChild("sidebar", SidebarSize * ImGuiHelpers.GlobalScale, true))
+        {
+            DrawSidebarEntry("Glamour Plates", SettingsPage.Plates);
+            DrawSidebarEntry("Sets", SettingsPage.Sets);
+        }
+
+        ImGui.EndChild();
+        ImGui.SameLine();
+
+        if (ImGui.BeginChild("page", PageSize * ImGuiHelpers.GlobalScale, true))
+        {
+            DrawOpenPage();
+        }
+
+        ImGui.EndChild();
     }
 
     private void DrawSidebarEntry(string name, SettingsPage page)
     {
         if (ImGui.Selectable(name, openPage == page))
+        {
             openPage = page;
+        }
     }
 
     private void DrawOpenPage()
     {
         if (openPage == SettingsPage.Plates)
+        {
             platesPage.Draw();
+        }
         else
+        {
             setsPage.Draw();
+        }
     }
 }

@@ -7,6 +7,8 @@ public static class Tooltip
     public static void ShowOnHover(string text)
     {
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        {
             ImGui.SetTooltip(text);
+        }
     }
 }

@@ -13,10 +13,10 @@ public sealed class BardingSet
     public byte Body { get; set; }
     public byte Legs { get; set; }
 
-    private bool HasDefaultName =>
-        Name.StartsWith(DefaultNameStart) && int.TryParse(Name[DefaultNameStart.Length..], out _);
-
-    public static string DefaultNameFor(int number) => $"{DefaultNameStart}{number}";
+    public static string DefaultNameFor(int number)
+    {
+        return DefaultNameStart + number;
+    }
 
     public void CopyPiecesFrom(BardingSet other)
     {
@@ -25,21 +25,43 @@ public sealed class BardingSet
         Legs = other.Legs;
     }
 
-    public bool HasSamePieces(BardingSet other) =>
-        Head == other.Head && Body == other.Body && Legs == other.Legs;
+    public bool HasSamePieces(BardingSet other)
+    {
+        return Head == other.Head && Body == other.Body && Legs == other.Legs;
+    }
 
     public void ChangeNumber(int number)
     {
         Number = number;
-        if (HasDefaultName)
+        if (HasDefaultName())
+        {
             Name = DefaultNameFor(number);
+        }
     }
 
-    public byte PieceFor(BardingSlot slot) => slot switch
+    public byte PieceFor(BardingSlot slot)
     {
-        BardingSlot.Head => Head,
-        BardingSlot.Body => Body,
-        BardingSlot.Legs => Legs,
-        _ => throw new ArgumentOutOfRangeException(nameof(slot)),
-    };
+        switch (slot)
+        {
+            case BardingSlot.Head:
+                return Head;
+            case BardingSlot.Body:
+                return Body;
+            case BardingSlot.Legs:
+                return Legs;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(slot));
+        }
+    }
+
+    private bool HasDefaultName()
+    {
+        if (!Name.StartsWith(DefaultNameStart))
+        {
+            return false;
+        }
+
+        var restOfName = Name.Substring(DefaultNameStart.Length);
+        return int.TryParse(restOfName, out _);
+    }
 }

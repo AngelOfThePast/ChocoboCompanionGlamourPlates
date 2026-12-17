@@ -18,48 +18,79 @@ public sealed class PlatesSettingsPage(Configuration configuration)
 
     public void Draw()
     {
-        SortOptions.Draw("Sort plates", configuration.PlateSortOrder, ChooseSortOrder);
-
+        DrawSortOptions();
         ImGui.Separator();
+
         ImGui.TextUnformatted("Your plates");
         ImGui.TextDisabled("Changing a number swaps the two plates.");
-        foreach (var plate in configuration.Plates.OrderBy(plate => plate.Number).ToArray())
+        foreach (var plate in configuration.Plates.OrderBy(plate => plate.Number).ToList())
+        {
             DrawPlate(plate);
+        }
     }
 
-    private void ChooseSortOrder(PlateSortOrder sortOrder)
+    private void DrawSortOptions()
     {
-        configuration.PlateSortOrder = sortOrder;
-        configuration.Save();
+        var chosenSortOrder = SortOptions.Draw("Sort plates", configuration.PlateSortOrder);
+        if (chosenSortOrder != configuration.PlateSortOrder)
+        {
+            configuration.PlateSortOrder = chosenSortOrder;
+            configuration.Save();
+        }
     }
 
     private void DrawPlate(BardingSet plate)
     {
         ImGui.PushID(plate.Id.ToString());
-        var number = plate.Id == editedPlateId ? editedNumber : plate.Number;
+        DrawNumberInput(plate);
+
+        ImGui.SameLine();
+        plateEditor.DrawRenameButton(plate);
+
+        ImGui.SameLine();
+        plateEditor.DrawDeleteButton(plate);
+
+        ImGui.SameLine();
+        if (plateEditor.IsRenaming(plate))
+        {
+            plateEditor.DrawNameInput(plate);
+        }
+        else
+        {
+            ImGui.TextUnformatted(plate.Name);
+        }
+
+        ImGui.PopID();
+    }
+
+    private void DrawNumberInput(BardingSet plate)
+    {
+        var number = plate.Number;
+        if (plate.Id == editedPlateId)
+        {
+            number = editedNumber;
+        }
+
         ImGui.SetNextItemWidth(NumberInputWidth * ImGuiHelpers.GlobalScale);
         if (ImGui.InputInt("##number", ref number, 0))
         {
             editedPlateId = plate.Id;
             editedNumber = number;
         }
-        if (ImGui.IsItemDeactivated() && plate.Id == editedPlateId)
-            FinishEditing(plate);
 
-        ImGui.SameLine();
-        plateEditor.DrawRenameButton(plate);
-        ImGui.SameLine();
-        plateEditor.DrawDeleteButton(plate);
-        ImGui.SameLine();
-        plateEditor.DrawName(plate, () => ImGui.TextUnformatted(plate.Name));
-        ImGui.PopID();
+        if (ImGui.IsItemDeactivated() && plate.Id == editedPlateId)
+        {
+            FinishEditingNumber(plate);
+        }
     }
 
-    private void FinishEditing(BardingSet plate)
+    private void FinishEditingNumber(BardingSet plate)
     {
         editedPlateId = null;
         if (editedNumber < 1 || editedNumber == plate.Number)
+        {
             return;
+        }
 
         configuration.SwapPlateNumber(plate, editedNumber);
     }

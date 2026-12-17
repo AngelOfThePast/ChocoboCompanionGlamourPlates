@@ -4,34 +4,35 @@ using Dalamud.Bindings.ImGui;
 
 namespace ChocoboCompanionGlamourPlates.Windows.Components;
 
+// Centers on the widest row, not the window: the window sizes itself to the rows, so using its width makes both jitter.
 public sealed class CenteredRows
 {
     private readonly Dictionary<uint, float> rowWidths = new();
-    private float widestRow;
+    private uint currentRow;
     private float widestRowSoFar;
 
-    public float WidestRow => widestRow;
+    public float WidestRow { get; private set; }
 
     public void StartFrame()
     {
-        widestRow = widestRowSoFar;
+        WidestRow = widestRowSoFar;
         widestRowSoFar = 0;
     }
 
-    // Centers on the widest row, not the window: the window sizes itself to the rows, so using its width makes both jitter.
-    public void Draw(string id, Action drawContent)
+    public void StartRow(string id)
     {
-        var key = ImGui.GetID(id);
-        var rowWidth = rowWidths.GetValueOrDefault(key, widestRow);
-        var indent = MathF.Floor(MathF.Max(0, widestRow - rowWidth) / 2);
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + indent);
-
+        currentRow = ImGui.GetID(id);
+        var rowWidth = rowWidths.GetValueOrDefault(currentRow, WidestRow);
+        var emptySpace = MathF.Max(0, WidestRow - rowWidth);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(emptySpace / 2));
         ImGui.BeginGroup();
-        drawContent();
-        ImGui.EndGroup();
+    }
 
-        var drawnWidth = ImGui.GetItemRectSize().X;
-        rowWidths[key] = drawnWidth;
-        widestRowSoFar = MathF.Max(widestRowSoFar, drawnWidth);
+    public void EndRow()
+    {
+        ImGui.EndGroup();
+        var rowWidth = ImGui.GetItemRectSize().X;
+        rowWidths[currentRow] = rowWidth;
+        widestRowSoFar = MathF.Max(widestRowSoFar, rowWidth);
     }
 }

@@ -28,7 +28,10 @@ public sealed class ApplyButton : Window
         DisableWindowSounds = true;
     }
 
-    public override bool DrawConditions() => bardingList.Window.IsOpen;
+    public override bool DrawConditions()
+    {
+        return bardingList.Window.IsOpen;
+    }
 
     public override void PreDraw()
     {
@@ -38,36 +41,56 @@ public sealed class ApplyButton : Window
         ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, Vector2.One);
     }
 
-    public override void PostDraw() => ImGui.PopStyleVar(2);
+    public override void PostDraw()
+    {
+        ImGui.PopStyleVar(2);
+    }
 
     public override void Draw()
     {
-        var selectedSet = glamourSelection.Current;
-        var reasonNotToApply = FindReasonNotToApply(selectedSet);
-        var tooltip = reasonNotToApply ?? DescribePiece(selectedSet!);
-        if (Buttons.DrawText(Label, tooltip, reasonNotToApply == null, FitLabel(bardingList.Window.Size * SizeInList)))
-            bardingList.PutOnPieceFrom(selectedSet!, bardingList.OpenSlot!.Value);
+        var set = glamourSelection.FindCurrent();
+        if (set == null)
+        {
+            DrawDisabledButton("Choose a plate or set with Apply Glamour in the Companion window first");
+            return;
+        }
+
+        if (bardingList.OpenSlot == null)
+        {
+            DrawDisabledButton("Close this list and open it again");
+            return;
+        }
+
+        var slot = bardingList.OpenSlot.Value;
+        var piece = set.PieceFor(slot);
+        if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
+        {
+            DrawDisabledButton($"Already wearing the piece from {set.Name}");
+            return;
+        }
+
+        var reasonNotWearable = bardingCatalog.FindReasonNotWearable(piece);
+        if (reasonNotWearable != null)
+        {
+            DrawDisabledButton(reasonNotWearable);
+            return;
+        }
+
+        if (Buttons.DrawText(Label, $"{set.Name}: {bardingCatalog.NameOf(piece)}", FindButtonSize()))
+        {
+            bardingList.PutOnPieceFrom(set, slot);
+        }
     }
 
-    private static Vector2 FitLabel(Vector2 size)
+    private void DrawDisabledButton(string reason)
     {
+        Buttons.DrawDisabledText(Label, reason, FindButtonSize());
+    }
+
+    private Vector2 FindButtonSize()
+    {
+        var size = bardingList.Window.Size * SizeInList;
         var smallestSize = ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2;
         return Vector2.Max(size, smallestSize);
-    }
-
-    private string DescribePiece(BardingSet set) =>
-        $"{set.Name}: {bardingCatalog.NameOf(set.PieceFor(bardingList.OpenSlot!.Value))}";
-
-    private string? FindReasonNotToApply(BardingSet? selectedSet)
-    {
-        if (selectedSet == null)
-            return "Choose a plate or set with Apply Glamour in the Companion window first";
-        if (bardingList.OpenSlot is not { } slot)
-            return "Close this list and open it again";
-
-        var piece = selectedSet.PieceFor(slot);
-        if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
-            return $"Already wearing the piece from {selectedSet.Name}";
-        return bardingCatalog.FindReasonNotWearable(piece);
     }
 }

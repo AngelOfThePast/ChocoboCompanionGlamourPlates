@@ -12,42 +12,53 @@ public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider t
 {
     private const float UnscaledIconSize = 55;
 
-    private static float IconSize => UnscaledIconSize * ImGuiHelpers.GlobalScale;
-
-    public void Draw(BardingSet set, Action<BardingSlot> drawLabel)
+    public void StartPiece(BardingSlot slot)
     {
-        foreach (var slot in Enum.GetValues<BardingSlot>())
+        if (slot != BardingSlot.Head)
         {
-            if (slot != BardingSlot.Head)
-                ImGui.SameLine();
-
-            ImGui.BeginGroup();
-            CenterOverIcon(slot.ToString());
-            drawLabel(slot);
-            DrawIcon(bardingCatalog.IconOf(set.PieceFor(slot), slot));
-            Tooltip.ShowOnHover(bardingCatalog.NameOf(set.PieceFor(slot)));
-            ImGui.EndGroup();
+            ImGui.SameLine();
         }
+
+        ImGui.BeginGroup();
+        CenterLabelOverIcon(slot.ToString());
     }
 
-    private static void CenterOverIcon(string label)
+    public void EndPieceWithIcon(BardingSet set, BardingSlot slot)
     {
-        var emptySpace = IconSize - ImGui.CalcTextSize(label).X;
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(MathF.Max(0, emptySpace / 2)));
+        var barding = set.PieceFor(slot);
+        DrawIcon(bardingCatalog.IconOf(barding, slot));
+        Tooltip.ShowOnHover(bardingCatalog.NameOf(barding));
+        ImGui.EndGroup();
+    }
+
+    private static float GetIconSize()
+    {
+        return UnscaledIconSize * ImGuiHelpers.GlobalScale;
+    }
+
+    private static void CenterLabelOverIcon(string label)
+    {
+        var emptySpace = MathF.Max(0, GetIconSize() - ImGui.CalcTextSize(label).X);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(emptySpace / 2));
     }
 
     private void DrawIcon(uint icon)
     {
-        var size = new Vector2(IconSize);
+        var size = new Vector2(GetIconSize());
         if (icon == 0)
+        {
             DrawEmptySlot(size);
-        else
-            ImGui.Image(textureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty().Handle, size);
+            return;
+        }
+
+        var texture = textureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty();
+        ImGui.Image(texture.Handle, size);
     }
 
     private static void DrawEmptySlot(Vector2 size)
     {
         ImGui.Dummy(size);
-        ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), ImGui.GetColorU32(ImGuiCol.Border));
+        var borderColor = ImGui.GetColorU32(ImGuiCol.Border);
+        ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), borderColor);
     }
 }

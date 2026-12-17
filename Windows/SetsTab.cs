@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using ChocoboCompanionGlamourPlates.Barding;
 using ChocoboCompanionGlamourPlates.Game;
@@ -9,81 +11,189 @@ using Dalamud.Interface;
 
 namespace ChocoboCompanionGlamourPlates.Windows;
 
-public sealed class SetsTab(
-    Configuration configuration,
-    SettingsWindow settingsWindow,
-    GlamourSelection glamourSelection,
-    BardingCatalog bardingCatalog,
-    PieceIcons pieceIcons,
-    LargeText largeText)
+public sealed class SetsTab(Configuration configuration, SettingsWindow settingsWindow, GlamourSelection glamourSelection, BardingCatalog bardingCatalog, PieceIcons pieceIcons, LargeText largeText)
 {
-    private readonly GlamourList glamourList = new();
+    private const string SelectLabel = "Apply Glamour";
+
+    private readonly CenteredRows centeredRows = new();
+    private readonly ScrollArea scrollArea = new();
     private readonly SearchBox searchBox = new("Search sets");
 
     public void Draw()
     {
-        var sets = bardingCatalog.GetFullSets(configuration.SetSortOrder).Where(IsShown).Where(searchBox.Matches).ToArray();
-        glamourList.Draw(DrawToolbar, sets, "No sets to show.", DrawSet);
-    }
+        centeredRows.StartFrame();
+        DrawToolbar();
+        ImGui.Separator();
 
-    private bool IsShown(BardingSet set)
-    {
-        if (!Chocobo.OwnsAllPieces(set) || configuration.HiddenSetIds.Contains(set.Id))
-            return false;
-        return !configuration.HideDisabledSets || IsWearable(set);
-    }
+        if (scrollArea.Start(centeredRows.WidestRow))
+        {
+            DrawSets();
+        }
 
-    private bool IsWearable(BardingSet set) => bardingCatalog.FindReasonNotWearable(set) == null;
+        scrollArea.End();
+    }
 
     private void DrawToolbar()
     {
+        centeredRows.StartRow("toolbar");
         searchBox.Draw();
+
         ImGui.SameLine();
         if (Buttons.DrawIcon(FontAwesomeIcon.Cog, "Sort or hide sets"))
+        {
             settingsWindow.OpenSets();
+        }
+
+        centeredRows.EndRow();
+    }
+
+    private void DrawSets()
+    {
+        var sets = FindSets();
+        if (sets.Count == 0)
+        {
+            DrawMessage("No sets to show.");
+            return;
+        }
+
+        foreach (var set in sets)
+        {
+            if (set != sets[0])
+            {
+                ImGui.Separator();
+            }
+
+            DrawSet(set);
+        }
+    }
+
+    private List<BardingSet> FindSets()
+    {
+        var sets = new List<BardingSet>();
+        foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder))
+        {
+            if (Chocobo.OwnsAllPieces(set) && searchBox.Matches(set) && !IsHidden(set))
+            {
+                sets.Add(set);
+            }
+        }
+
+        return sets;
+    }
+
+    private bool IsHidden(BardingSet set)
+    {
+        if (configuration.HiddenSetIds.Contains(set.Id))
+        {
+            return true;
+        }
+
+        return configuration.HideDisabledSets && !IsWearable(set);
+    }
+
+    private bool IsWearable(BardingSet set)
+    {
+        return bardingCatalog.FindReasonNotWearable(set) == null;
+    }
+
+    private void DrawMessage(string message)
+    {
+        centeredRows.StartRow("message");
+        ImGui.TextDisabled(message);
+        centeredRows.EndRow();
     }
 
     private void DrawSet(BardingSet set)
     {
+        ImGui.PushID(set.Id.ToString());
+        ImGui.Spacing();
+
         ImGui.BeginDisabled(!IsWearable(set));
-        glamourList.DrawRow("name", () => largeText.Draw(set.Name));
-        glamourList.DrawRow("pieces", () => pieceIcons.Draw(set, slot => ImGui.TextUnformatted(slot.ToString())));
+        DrawName(set);
+        DrawPieces(set);
         ImGui.EndDisabled();
-        glamourList.DrawRow("buttons", () => DrawButtons(set));
+
+        DrawButtons(set);
+
+        ImGui.Spacing();
+        ImGui.PopID();
+    }
+
+    private void DrawName(BardingSet set)
+    {
+        centeredRows.StartRow("name");
+        largeText.Draw(set.Name);
+        centeredRows.EndRow();
+    }
+
+    private void DrawPieces(BardingSet set)
+    {
+        centeredRows.StartRow("pieces");
+        foreach (var slot in Enum.GetValues<BardingSlot>())
+        {
+            pieceIcons.StartPiece(slot);
+            ImGui.TextUnformatted(slot.ToString());
+            pieceIcons.EndPieceWithIcon(set, slot);
+        }
+
+        centeredRows.EndRow();
     }
 
     private void DrawButtons(BardingSet set)
     {
+        centeredRows.StartRow("buttons");
         DrawSelectButton(set);
         ImGui.SameLine();
         DrawAddButton(set);
+        centeredRows.EndRow();
     }
 
     private void DrawSelectButton(BardingSet set)
     {
-        var reasonNotToSelect = FindReasonNotToSelect(set);
-        var tooltip = reasonNotToSelect ?? "Use this set and show it at the top of Glamour Plates";
-        if (Buttons.DrawText("Apply Glamour", tooltip, reasonNotToSelect == null))
-            glamourSelection.Select(set);
-    }
+        if (glamourSelection.IsCurrent(set))
+        {
+            Buttons.DrawDisabledText(SelectLabel, "Already chosen, at the top of Glamour Plates");
+            return;
+        }
 
-    private string? FindReasonNotToSelect(BardingSet set) =>
-        glamourSelection.IsCurrent(set)
-            ? "Already chosen, at the top of Glamour Plates"
-            : bardingCatalog.FindReasonNotWearable(set);
+        var reasonNotWearable = bardingCatalog.FindReasonNotWearable(set);
+        if (reasonNotWearable != null)
+        {
+            Buttons.DrawDisabledText(SelectLabel, reasonNotWearable);
+            return;
+        }
+
+        if (Buttons.DrawText(SelectLabel, "Use this set and show it at the top of Glamour Plates"))
+        {
+            glamourSelection.Select(set);
+        }
+    }
 
     private void DrawAddButton(BardingSet set)
     {
-        var isAlreadyPlate = configuration.Plates.Exists(plate => plate.Name == set.Name && plate.HasSamePieces(set));
-        var tooltip = isAlreadyPlate ? "Already in your glamour plates" : "Add this set to your glamour plates";
-        if (Buttons.DrawIcon(FontAwesomeIcon.Plus, tooltip, !isAlreadyPlate))
+        if (IsAlreadyPlate(set))
+        {
+            Buttons.DrawDisabledIcon(FontAwesomeIcon.Plus, "Already in your glamour plates");
+            return;
+        }
+
+        if (Buttons.DrawIcon(FontAwesomeIcon.Plus, "Add this set to your glamour plates"))
+        {
             AddAsPlate(set);
+        }
+    }
+
+    private bool IsAlreadyPlate(BardingSet set)
+    {
+        return configuration.Plates.Exists(plate => plate.Name == set.Name && plate.HasSamePieces(set));
     }
 
     private void AddAsPlate(BardingSet set)
     {
         var plate = configuration.AddPlate(set, set.Name);
         if (glamourSelection.IsCurrent(set))
+        {
             glamourSelection.Select(plate);
+        }
     }
 }

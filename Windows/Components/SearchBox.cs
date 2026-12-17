@@ -13,17 +13,30 @@ public sealed class SearchBox(string hint)
 
     private string text = string.Empty;
 
-    public void Draw() => Draw(UnscaledWidth * ImGuiHelpers.GlobalScale);
-
-    public void DrawFullWidth() => Draw(FullWidth);
-
-    public void Clear() => text = string.Empty;
-
-    public bool Matches(BardingSet set) => set.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase);
-
-    private void Draw(float width)
+    public void Draw()
     {
-        ImGui.SetNextItemWidth(width);
+        ImGui.SetNextItemWidth(UnscaledWidth * ImGuiHelpers.GlobalScale);
+        DrawInput();
+    }
+
+    public void DrawFullWidth()
+    {
+        ImGui.SetNextItemWidth(FullWidth);
+        DrawInput();
+    }
+
+    public void Clear()
+    {
+        text = string.Empty;
+    }
+
+    public bool Matches(BardingSet set)
+    {
+        return set.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void DrawInput()
+    {
         ImGui.InputTextWithHint("##search", hint, ref text, MaxLength);
     }
 }

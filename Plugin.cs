@@ -57,5 +57,8 @@ public sealed class Plugin : IDalamudPlugin
         bardingList.Dispose();
     }
 
-    private void OnSettingsCommand(string command, string arguments) => settingsWindow.Toggle();
+    private void OnSettingsCommand(string command, string arguments)
+    {
+        settingsWindow.Toggle();
+    }
 }

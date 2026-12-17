@@ -7,21 +7,33 @@ namespace ChocoboCompanionGlamourPlates.Windows.Components;
 
 public static class Buttons
 {
-    public static bool DrawIcon(FontAwesomeIcon icon, string tooltip, bool isEnabled = true)
+    public static bool DrawIcon(FontAwesomeIcon icon, string tooltip)
     {
-        ImGui.BeginDisabled(!isEnabled);
         var isClicked = ImGuiComponents.IconButton(icon);
-        ImGui.EndDisabled();
         Tooltip.ShowOnHover(tooltip);
         return isClicked;
     }
 
-    public static bool DrawText(string label, string tooltip, bool isEnabled = true, Vector2 size = default)
+    public static void DrawDisabledIcon(FontAwesomeIcon icon, string tooltip)
     {
-        ImGui.BeginDisabled(!isEnabled);
-        var isClicked = ImGui.Button(label, size);
+        ImGui.BeginDisabled();
+        ImGuiComponents.IconButton(icon);
         ImGui.EndDisabled();
         Tooltip.ShowOnHover(tooltip);
+    }
+
+    public static bool DrawText(string label, string tooltip, Vector2 size = default)
+    {
+        var isClicked = ImGui.Button(label, size);
+        Tooltip.ShowOnHover(tooltip);
         return isClicked;
+    }
+
+    public static void DrawDisabledText(string label, string tooltip, Vector2 size = default)
+    {
+        ImGui.BeginDisabled();
+        ImGui.Button(label, size);
+        ImGui.EndDisabled();
+        Tooltip.ShowOnHover(tooltip);
     }
 }

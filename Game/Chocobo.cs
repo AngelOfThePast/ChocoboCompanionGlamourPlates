@@ -18,12 +18,23 @@ public static unsafe class Chocobo
         };
     }
 
-    public static bool OwnsAllPieces(BardingSet set) =>
-        Owns(set.Head) && Owns(set.Body) && Owns(set.Legs);
+    public static bool OwnsAllPieces(BardingSet set)
+    {
+        return Owns(set.Head) && Owns(set.Body) && Owns(set.Legs);
+    }
 
-    public static bool IsInGrandCompany(uint grandCompany) =>
-        PlayerState.Instance()->GrandCompany == grandCompany;
+    public static bool Owns(byte barding)
+    {
+        if (barding == NoBarding)
+        {
+            return true;
+        }
 
-    public static bool Owns(byte barding) =>
-        barding == NoBarding || UIState.Instance()->Buddy.CompanionInfo.IsBuddyEquipUnlocked(barding);
+        return UIState.Instance()->Buddy.CompanionInfo.IsBuddyEquipUnlocked(barding);
+    }
+
+    public static bool IsInGrandCompany(uint grandCompany)
+    {
+        return PlayerState.Instance()->GrandCompany == grandCompany;
+    }
 }

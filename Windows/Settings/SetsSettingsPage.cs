@@ -1,4 +1,3 @@
-using System.Linq;
 using ChocoboCompanionGlamourPlates.Barding;
 using ChocoboCompanionGlamourPlates.Game;
 using ChocoboCompanionGlamourPlates.Settings;
@@ -13,19 +12,21 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
 
     public void Draw()
     {
-        SortOptions.Draw("Sort sets", configuration.SetSortOrder, ChooseSortOrder);
-
+        DrawSortOptions();
         ImGui.Separator();
         DrawHideDisabledSets();
-
         ImGui.Separator();
         DrawHideSpecificSets();
     }
 
-    private void ChooseSortOrder(SetSortOrder sortOrder)
+    private void DrawSortOptions()
     {
-        configuration.SetSortOrder = sortOrder;
-        configuration.Save();
+        var chosenSortOrder = SortOptions.Draw("Sort sets", configuration.SetSortOrder);
+        if (chosenSortOrder != configuration.SetSortOrder)
+        {
+            configuration.SetSortOrder = chosenSortOrder;
+            configuration.Save();
+        }
     }
 
     private void DrawHideDisabledSets()
@@ -36,6 +37,7 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
             configuration.HideDisabledSets = hideDisabledSets;
             configuration.Save();
         }
+
         Tooltip.ShowOnHover("Hides the greyed out sets that belong to another Grand Company");
     }
 
@@ -46,21 +48,38 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
 
         if (ImGui.BeginChild("sets"))
         {
-            foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder).Where(Chocobo.OwnsAllPieces).Where(searchBox.Matches))
-                DrawHideSet(set);
+            DrawSetCheckboxes();
         }
+
         ImGui.EndChild();
     }
 
-    private void DrawHideSet(BardingSet set)
+    private void DrawSetCheckboxes()
+    {
+        foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder))
+        {
+            if (Chocobo.OwnsAllPieces(set) && searchBox.Matches(set))
+            {
+                DrawSetCheckbox(set);
+            }
+        }
+    }
+
+    private void DrawSetCheckbox(BardingSet set)
     {
         var isHidden = configuration.HiddenSetIds.Contains(set.Id);
         if (!ImGui.Checkbox($"{set.Name}##{set.Id}", ref isHidden))
+        {
             return;
+        }
 
         if (isHidden)
+        {
             configuration.HideSet(set);
+        }
         else
+        {
             configuration.ShowSet(set);
+        }
     }
 }

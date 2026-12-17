@@ -1,4 +1,3 @@
-using System;
 using ChocoboCompanionGlamourPlates.Game;
 using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Bindings.ImGui;
@@ -28,39 +27,64 @@ public sealed class MainWindow : Window
         DisableWindowSounds = true;
     }
 
-    public override bool DrawConditions() => companionWindow.IsOpen && !bardingList.Window.IsOpen;
-
-    public override void PreDraw() => ImGui.SetNextWindowPos(companionWindow.TopRight);
-
-    public override void Draw()
+    public override bool DrawConditions()
     {
-        if (configuration.Plates.Count > 0)
-            DrawTabs("platesFirst", DrawPlatesTab, DrawSetsTab);
-        else
-            DrawTabs("setsFirst", DrawSetsTab, DrawPlatesTab);
+        return companionWindow.IsOpen && !bardingList.Window.IsOpen;
+    }
+
+    public override void PreDraw()
+    {
+        ImGui.SetNextWindowPos(companionWindow.TopRight);
     }
 
     // ImGui keeps the tab order a tab bar started with, so each order gets its own tab bar.
-    private static void DrawTabs(string id, Action drawFirstTab, Action drawSecondTab)
+    public override void Draw()
     {
-        if (!ImGui.BeginTabBar(id))
-            return;
-
-        drawFirstTab();
-        drawSecondTab();
-        ImGui.EndTabBar();
+        if (configuration.Plates.Count > 0)
+        {
+            DrawTabsWithPlatesFirst();
+        }
+        else
+        {
+            DrawTabsWithSetsFirst();
+        }
     }
 
-    private void DrawPlatesTab() => DrawTab("Glamour Plates", platesTab.Draw);
-
-    private void DrawSetsTab() => DrawTab("Sets", setsTab.Draw);
-
-    private static void DrawTab(string name, Action drawContent)
+    private void DrawTabsWithPlatesFirst()
     {
-        if (!ImGui.BeginTabItem(name))
-            return;
+        if (ImGui.BeginTabBar("platesFirst"))
+        {
+            DrawPlatesTab();
+            DrawSetsTab();
+            ImGui.EndTabBar();
+        }
+    }
 
-        drawContent();
-        ImGui.EndTabItem();
+    private void DrawTabsWithSetsFirst()
+    {
+        if (ImGui.BeginTabBar("setsFirst"))
+        {
+            DrawSetsTab();
+            DrawPlatesTab();
+            ImGui.EndTabBar();
+        }
+    }
+
+    private void DrawPlatesTab()
+    {
+        if (ImGui.BeginTabItem("Glamour Plates"))
+        {
+            platesTab.Draw();
+            ImGui.EndTabItem();
+        }
+    }
+
+    private void DrawSetsTab()
+    {
+        if (ImGui.BeginTabItem("Sets"))
+        {
+            setsTab.Draw();
+            ImGui.EndTabItem();
+        }
     }
 }

@@ -21,18 +21,33 @@ public sealed class Configuration : IPluginConfiguration
 
     public static Configuration Load(IDalamudPluginInterface pluginInterface)
     {
-        var configuration = pluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        var configuration = pluginInterface.GetPluginConfig() as Configuration;
+        if (configuration == null)
+        {
+            configuration = new Configuration();
+        }
+
         configuration.pluginInterface = pluginInterface;
         configuration.CloseNumberGaps();
         return configuration;
     }
 
-    public void Save() => pluginInterface?.SavePluginConfig(this);
-
-    public BardingSet AddPlate(BardingSet pieces, string? name = null)
+    public void Save()
     {
-        var number = Plates.Count + 1;
-        var plate = new BardingSet { Number = number, Name = name ?? BardingSet.DefaultNameFor(number) };
+        pluginInterface?.SavePluginConfig(this);
+    }
+
+    public BardingSet AddPlate(BardingSet pieces)
+    {
+        var defaultName = BardingSet.DefaultNameFor(FindNextPlateNumber());
+        return AddPlate(pieces, defaultName);
+    }
+
+    public BardingSet AddPlate(BardingSet pieces, string name)
+    {
+        var plate = new BardingSet();
+        plate.Number = FindNextPlateNumber();
+        plate.Name = name;
         plate.CopyPiecesFrom(pieces);
         Plates.Add(plate);
         Save();
@@ -61,19 +76,16 @@ public sealed class Configuration : IPluginConfiguration
     public void SwapPlateNumber(BardingSet plate, int newNumber)
     {
         var highestNumber = Plates.Count;
-        var plateToSwapWith = Plates.Find(other => other.Number == Math.Clamp(newNumber, 1, highestNumber));
+        var allowedNumber = Math.Clamp(newNumber, 1, highestNumber);
+        var plateToSwapWith = Plates.Find(other => other.Number == allowedNumber);
         if (plateToSwapWith == null)
+        {
             return;
+        }
 
         var oldNumber = plate.Number;
-        plate.ChangeNumber(plateToSwapWith.Number);
+        plate.ChangeNumber(allowedNumber);
         plateToSwapWith.ChangeNumber(oldNumber);
-        Save();
-    }
-
-    public void SelectSet(BardingSet set)
-    {
-        SelectedSetId = set.Id;
         Save();
     }
 
@@ -89,10 +101,18 @@ public sealed class Configuration : IPluginConfiguration
         Save();
     }
 
+    private int FindNextPlateNumber()
+    {
+        return Plates.Count + 1;
+    }
+
     private void CloseNumberGaps()
     {
         var number = 1;
-        foreach (var plate in Plates.OrderBy(plate => plate.Number).ToArray())
-            plate.ChangeNumber(number++);
+        foreach (var plate in Plates.OrderBy(plate => plate.Number).ToList())
+        {
+            plate.ChangeNumber(number);
+            number++;
+        }
     }
 }

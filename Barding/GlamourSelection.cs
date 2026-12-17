@@ -4,9 +4,25 @@ namespace ChocoboCompanionGlamourPlates.Barding;
 
 public sealed class GlamourSelection(Configuration configuration, BardingCatalog bardingCatalog)
 {
-    public BardingSet? Current => configuration.Plates.Find(IsCurrent) ?? bardingCatalog.FullSets.Find(IsCurrent);
+    public BardingSet? FindCurrent()
+    {
+        var currentPlate = configuration.Plates.Find(IsCurrent);
+        if (currentPlate != null)
+        {
+            return currentPlate;
+        }
 
-    public bool IsCurrent(BardingSet set) => set.Id == configuration.SelectedSetId;
+        return bardingCatalog.FullSets.Find(IsCurrent);
+    }
 
-    public void Select(BardingSet set) => configuration.SelectSet(set);
+    public bool IsCurrent(BardingSet set)
+    {
+        return set.Id == configuration.SelectedSetId;
+    }
+
+    public void Select(BardingSet set)
+    {
+        configuration.SelectedSetId = set.Id;
+        configuration.Save();
+    }
 }

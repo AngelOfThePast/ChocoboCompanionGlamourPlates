@@ -5,18 +5,37 @@ using Dalamud.Plugin;
 
 namespace ChocoboCompanionGlamourPlates.Windows.Components;
 
-public sealed class LargeText(IDalamudPluginInterface pluginInterface) : IDisposable
+public sealed class LargeText : IDisposable
 {
     private const float FontSize = 24;
 
-    private readonly IFontHandle font = pluginInterface.UiBuilder.FontAtlas.NewDelegateFontHandle(
-        handle => handle.OnPreBuild(toolkit => toolkit.AddDalamudDefaultFont(FontSize)));
+    private readonly IFontHandle font;
 
-    public void Dispose() => font.Dispose();
+    public LargeText(IDalamudPluginInterface pluginInterface)
+    {
+        font = pluginInterface.UiBuilder.FontAtlas.NewDelegateFontHandle(BuildFont);
+    }
+
+    public void Dispose()
+    {
+        font.Dispose();
+    }
 
     public void Draw(string text)
     {
-        using var pushedFont = font.Push();
-        ImGui.TextUnformatted(text);
+        using (font.Push())
+        {
+            ImGui.TextUnformatted(text);
+        }
+    }
+
+    private static void BuildFont(IFontAtlasBuildToolkit toolkit)
+    {
+        toolkit.OnPreBuild(AddFont);
+    }
+
+    private static void AddFont(IFontAtlasBuildToolkitPreBuild toolkit)
+    {
+        toolkit.AddDalamudDefaultFont(FontSize);
     }
 }

@@ -10,19 +10,29 @@ public sealed class ScrollArea
     private const float UnscaledMaxHeight = 520;
 
     private float contentHeight = UnscaledMaxHeight;
+    private bool isVisible;
 
-    public void Draw(float contentWidth, Action drawContent)
+    public bool Start(float contentWidth)
     {
         var maxHeight = UnscaledMaxHeight * ImGuiHelpers.GlobalScale;
-        var isScrolling = contentHeight > maxHeight;
-        var width = contentWidth + (isScrolling ? ImGui.GetStyle().ScrollbarSize : 0);
         var height = MathF.Min(contentHeight, maxHeight);
-
-        if (ImGui.BeginChild("list", new Vector2(MathF.Max(1, width), MathF.Max(1, height))))
+        var width = contentWidth;
+        if (contentHeight > maxHeight)
         {
-            drawContent();
+            width += ImGui.GetStyle().ScrollbarSize;
+        }
+
+        isVisible = ImGui.BeginChild("list", new Vector2(MathF.Max(1, width), MathF.Max(1, height)));
+        return isVisible;
+    }
+
+    public void End()
+    {
+        if (isVisible)
+        {
             contentHeight = ImGui.GetCursorPosY();
         }
+
         ImGui.EndChild();
     }
 }
