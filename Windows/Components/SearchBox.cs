@@ -30,9 +30,9 @@ public sealed class SearchBox(string hint)
         text = string.Empty;
     }
 
-    public bool Matches(BardingSet set)
+    public bool Matches(Glamour glamour)
     {
-        return set.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase);
+        return glamour.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     private void DrawInput()

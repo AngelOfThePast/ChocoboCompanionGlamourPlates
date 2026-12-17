@@ -12,37 +12,55 @@ using Dalamud.Interface.Colors;
 
 namespace ChocoboCompanionGlamourPlates.Windows;
 
-public sealed class PlatesTab(Configuration configuration, SettingsWindow settingsWindow, GlamourSelection glamourSelection, BardingCatalog bardingCatalog, PieceIcons pieceIcons, LargeText largeText)
+public sealed class PlatesTab : GlamourTab
 {
-    private readonly CenteredRows centeredRows = new();
-    private readonly ScrollArea scrollArea = new();
-    private readonly SearchBox searchBox = new("Search glamour plates");
-    private readonly PlateEditor plateEditor = new(configuration);
+    private readonly Configuration configuration;
+    private readonly SettingsWindow settingsWindow;
+    private readonly GlamourSelection glamourSelection;
+    private readonly BardingCatalog bardingCatalog;
+    private readonly PlateEditor plateEditor;
 
-    public void Draw()
+    public PlatesTab(Configuration configuration, SettingsWindow settingsWindow, GlamourSelection glamourSelection, BardingCatalog bardingCatalog, PieceIcons pieceIcons, LargeText largeText) : base(pieceIcons, largeText)
     {
-        centeredRows.StartFrame();
-        DrawToolbar();
-        ImGui.Separator();
-
-        if (scrollArea.Start(centeredRows.WidestRow))
-        {
-            DrawPlates();
-        }
-
-        scrollArea.End();
+        this.configuration = configuration;
+        this.settingsWindow = settingsWindow;
+        this.glamourSelection = glamourSelection;
+        this.bardingCatalog = bardingCatalog;
+        plateEditor = new PlateEditor(configuration);
     }
 
-    private void DrawToolbar()
-    {
-        centeredRows.StartRow("toolbar");
-        searchBox.Draw();
+    protected override string Title => "Glamour Plates";
 
-        ImGui.SameLine();
+    protected override SearchBox SearchBox { get; } = new("Search glamour plates");
+
+    protected override string EmptyMessage => "No glamour plates saved yet.";
+
+    protected override IReadOnlyList<Glamour> FindGlamours()
+    {
+        var glamours = new List<Glamour>();
+        var current = glamourSelection.FindCurrent();
+        if (current != null)
+        {
+            glamours.Add(current);
+        }
+
+        foreach (var plate in SortPlates())
+        {
+            if (!glamourSelection.IsCurrent(plate))
+            {
+                glamours.Add(plate);
+            }
+        }
+
+        return glamours;
+    }
+
+    protected override void DrawToolbarButtons()
+    {
         if (Buttons.DrawIcon(FontAwesomeIcon.Plus, "Save what your chocobo is wearing as a new plate"))
         {
             configuration.AddPlate(Chocobo.ReadWornBarding());
-            searchBox.Clear();
+            SearchBox.Clear();
         }
 
         ImGui.SameLine();
@@ -50,59 +68,49 @@ public sealed class PlatesTab(Configuration configuration, SettingsWindow settin
         {
             settingsWindow.OpenPlates();
         }
-
-        centeredRows.EndRow();
     }
 
-    private void DrawPlates()
+    protected override void DrawName(Glamour glamour)
     {
-        var plates = FindPlates();
-        if (plates.Count == 0)
+        if (plateEditor.IsRenaming(glamour))
         {
-            DrawMessage("No glamour plates saved yet.");
+            plateEditor.DrawNameInput();
+        }
+        else
+        {
+            base.DrawName(glamour);
+        }
+    }
+
+    protected override void DrawPieceLabel(Glamour glamour, BardingSlot slot)
+    {
+        if (!glamourSelection.IsCurrent(glamour))
+        {
+            base.DrawPieceLabel(glamour, slot);
             return;
         }
 
-        var matchingPlates = plates.Where(searchBox.Matches).ToList();
-        if (matchingPlates.Count == 0)
+        var isWorn = glamour.PieceFor(slot) == Chocobo.ReadWornBarding().PieceFor(slot);
+        if (isWorn)
         {
-            DrawMessage("No glamour plates match.");
+            ImGui.TextColored(ImGuiColors.HealerGreen, slot.ToString());
             return;
         }
 
-        var worn = Chocobo.ReadWornBarding();
-        foreach (var plate in matchingPlates)
-        {
-            if (plate != matchingPlates[0])
-            {
-                ImGui.Separator();
-            }
-
-            DrawPlate(plate, worn);
-        }
+        ImGui.TextColored(ImGuiColors.DalamudRed, slot.ToString());
+        Tooltip.ShowOnHover(DescribeMissingPiece(glamour, slot));
     }
 
-    private List<BardingSet> FindPlates()
+    protected override void DrawButtons(Glamour glamour)
     {
-        var plates = new List<BardingSet>();
-        var current = glamourSelection.FindCurrent();
-        if (current != null)
+        // A chosen set is shown here too, but only saved plates can be edited.
+        if (glamour is GlamourPlate plate)
         {
-            plates.Add(current);
+            DrawPlateButtons(plate);
         }
-
-        foreach (var plate in SortPlates())
-        {
-            if (!glamourSelection.IsCurrent(plate))
-            {
-                plates.Add(plate);
-            }
-        }
-
-        return plates;
     }
 
-    private IEnumerable<BardingSet> SortPlates()
+    private IEnumerable<GlamourPlate> SortPlates()
     {
         if (configuration.PlateSortOrder == PlateSortOrder.Alphabetical)
         {
@@ -112,82 +120,9 @@ public sealed class PlatesTab(Configuration configuration, SettingsWindow settin
         return configuration.Plates.OrderBy(plate => plate.Number);
     }
 
-    private void DrawMessage(string message)
+    private string DescribeMissingPiece(Glamour glamour, BardingSlot slot)
     {
-        centeredRows.StartRow("message");
-        ImGui.TextDisabled(message);
-        centeredRows.EndRow();
-    }
-
-    private void DrawPlate(BardingSet plate, BardingSet worn)
-    {
-        ImGui.PushID(plate.Id.ToString());
-        ImGui.Spacing();
-
-        DrawName(plate);
-        DrawPieces(plate, worn);
-
-        var isSavedPlate = configuration.Plates.Contains(plate);
-        if (isSavedPlate)
-        {
-            DrawButtons(plate, worn);
-        }
-
-        ImGui.Spacing();
-        ImGui.PopID();
-    }
-
-    private void DrawName(BardingSet plate)
-    {
-        centeredRows.StartRow("name");
-        if (plateEditor.IsRenaming(plate))
-        {
-            plateEditor.DrawNameInput(plate);
-        }
-        else
-        {
-            largeText.Draw(plate.Name);
-        }
-
-        centeredRows.EndRow();
-    }
-
-    private void DrawPieces(BardingSet plate, BardingSet worn)
-    {
-        centeredRows.StartRow("pieces");
-        foreach (var slot in Enum.GetValues<BardingSlot>())
-        {
-            pieceIcons.StartPiece(slot);
-            DrawPieceLabel(plate, worn, slot);
-            pieceIcons.EndPieceWithIcon(plate, slot);
-        }
-
-        centeredRows.EndRow();
-    }
-
-    private void DrawPieceLabel(BardingSet plate, BardingSet worn, BardingSlot slot)
-    {
-        var label = slot.ToString();
-        if (!glamourSelection.IsCurrent(plate))
-        {
-            ImGui.TextUnformatted(label);
-            return;
-        }
-
-        var isWorn = plate.PieceFor(slot) == worn.PieceFor(slot);
-        if (isWorn)
-        {
-            ImGui.TextColored(ImGuiColors.HealerGreen, label);
-            return;
-        }
-
-        ImGui.TextColored(ImGuiColors.DalamudRed, label);
-        Tooltip.ShowOnHover(DescribeMissingPiece(plate, slot));
-    }
-
-    private string DescribeMissingPiece(BardingSet plate, BardingSlot slot)
-    {
-        var reasonNotWearable = bardingCatalog.FindReasonNotWearable(plate.PieceFor(slot));
+        var reasonNotWearable = bardingCatalog.FindReasonNotWearable(glamour.PieceFor(slot));
         if (reasonNotWearable != null)
         {
             return reasonNotWearable;
@@ -196,13 +131,13 @@ public sealed class PlatesTab(Configuration configuration, SettingsWindow settin
         return $"Open the {slot} list and click {ApplyButton.Label}";
     }
 
-    private void DrawButtons(BardingSet plate, BardingSet worn)
+    private void DrawPlateButtons(GlamourPlate plate)
     {
-        centeredRows.StartRow("buttons");
+        CenteredRows.StartRow("buttons");
         plateEditor.DrawRenameButton(plate);
 
         ImGui.SameLine();
-        DrawUpdateButton(plate, worn);
+        DrawUpdateButton(plate);
 
         ImGui.SameLine();
         plateEditor.DrawDeleteButton(plate);
@@ -213,11 +148,12 @@ public sealed class PlatesTab(Configuration configuration, SettingsWindow settin
             DrawSelectButton(plate);
         }
 
-        centeredRows.EndRow();
+        CenteredRows.EndRow();
     }
 
-    private void DrawUpdateButton(BardingSet plate, BardingSet worn)
+    private void DrawUpdateButton(GlamourPlate plate)
     {
+        var worn = Chocobo.ReadWornBarding();
         if (plate.HasSamePieces(worn))
         {
             Buttons.DrawDisabledIcon(FontAwesomeIcon.SyncAlt, "Matches what your chocobo is wearing");
@@ -230,9 +166,9 @@ public sealed class PlatesTab(Configuration configuration, SettingsWindow settin
         }
     }
 
-    private void DrawSelectButton(BardingSet plate)
+    private void DrawSelectButton(GlamourPlate plate)
     {
-        if (Buttons.DrawText("Apply Glamour", "Use this plate in the barding lists"))
+        if (Buttons.DrawText(SelectLabel, "Use this plate in the barding lists"))
         {
             glamourSelection.Select(plate);
         }

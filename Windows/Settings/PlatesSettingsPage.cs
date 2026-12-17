@@ -8,7 +8,7 @@ using Dalamud.Interface.Utility;
 
 namespace ChocoboCompanionGlamourPlates.Windows.Settings;
 
-public sealed class PlatesSettingsPage(Configuration configuration)
+public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPage
 {
     private const float NumberInputWidth = 50;
 
@@ -16,7 +16,9 @@ public sealed class PlatesSettingsPage(Configuration configuration)
     private Guid? editedPlateId;
     private int editedNumber;
 
-    public void Draw()
+    public override string Title => "Glamour Plates";
+
+    public override void Draw()
     {
         DrawSortOptions();
         ImGui.Separator();
@@ -39,7 +41,7 @@ public sealed class PlatesSettingsPage(Configuration configuration)
         }
     }
 
-    private void DrawPlate(BardingSet plate)
+    private void DrawPlate(GlamourPlate plate)
     {
         ImGui.PushID(plate.Id.ToString());
         DrawNumberInput(plate);
@@ -53,7 +55,7 @@ public sealed class PlatesSettingsPage(Configuration configuration)
         ImGui.SameLine();
         if (plateEditor.IsRenaming(plate))
         {
-            plateEditor.DrawNameInput(plate);
+            plateEditor.DrawNameInput();
         }
         else
         {
@@ -63,7 +65,7 @@ public sealed class PlatesSettingsPage(Configuration configuration)
         ImGui.PopID();
     }
 
-    private void DrawNumberInput(BardingSet plate)
+    private void DrawNumberInput(GlamourPlate plate)
     {
         var number = plate.Number;
         if (plate.Id == editedPlateId)
@@ -84,7 +86,7 @@ public sealed class PlatesSettingsPage(Configuration configuration)
         }
     }
 
-    private void FinishEditingNumber(BardingSet plate)
+    private void FinishEditingNumber(GlamourPlate plate)
     {
         editedPlateId = null;
         if (editedNumber < 1 || editedNumber == plate.Number)

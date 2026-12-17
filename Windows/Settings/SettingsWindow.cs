@@ -12,32 +12,26 @@ public sealed class SettingsWindow : Window
     private static readonly Vector2 SidebarSize = new(120, 420);
     private static readonly Vector2 PageSize = new(380, 420);
 
-    private readonly PlatesSettingsPage platesPage;
-    private readonly SetsSettingsPage setsPage;
-    private SettingsPage openPage = SettingsPage.Plates;
+    private readonly SettingsPage platesPage;
+    private readonly SettingsPage setsPage;
+    private SettingsPage openPage;
 
-    public SettingsWindow(Configuration configuration, BardingCatalog bardingCatalog)
-        : base("Chocobo Glamour Plate Settings", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
+    public SettingsWindow(Configuration configuration, BardingCatalog bardingCatalog) : base("Chocobo Glamour Plate Settings", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
     {
         platesPage = new PlatesSettingsPage(configuration);
         setsPage = new SetsSettingsPage(configuration, bardingCatalog);
-    }
-
-    private enum SettingsPage
-    {
-        Plates,
-        Sets,
+        openPage = platesPage;
     }
 
     public void OpenPlates()
     {
-        openPage = SettingsPage.Plates;
+        openPage = platesPage;
         IsOpen = true;
     }
 
     public void OpenSets()
     {
-        openPage = SettingsPage.Sets;
+        openPage = setsPage;
         IsOpen = true;
     }
 
@@ -45,8 +39,8 @@ public sealed class SettingsWindow : Window
     {
         if (ImGui.BeginChild("sidebar", SidebarSize * ImGuiHelpers.GlobalScale, true))
         {
-            DrawSidebarEntry("Glamour Plates", SettingsPage.Plates);
-            DrawSidebarEntry("Sets", SettingsPage.Sets);
+            DrawSidebarEntry(platesPage);
+            DrawSidebarEntry(setsPage);
         }
 
         ImGui.EndChild();
@@ -54,29 +48,17 @@ public sealed class SettingsWindow : Window
 
         if (ImGui.BeginChild("page", PageSize * ImGuiHelpers.GlobalScale, true))
         {
-            DrawOpenPage();
+            openPage.Draw();
         }
 
         ImGui.EndChild();
     }
 
-    private void DrawSidebarEntry(string name, SettingsPage page)
+    private void DrawSidebarEntry(SettingsPage page)
     {
-        if (ImGui.Selectable(name, openPage == page))
+        if (ImGui.Selectable(page.Title, page == openPage))
         {
             openPage = page;
-        }
-    }
-
-    private void DrawOpenPage()
-    {
-        if (openPage == SettingsPage.Plates)
-        {
-            platesPage.Draw();
-        }
-        else
-        {
-            setsPage.Draw();
         }
     }
 }

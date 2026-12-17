@@ -4,7 +4,7 @@ using Dalamud.Plugin.Services;
 
 namespace ChocoboCompanionGlamourPlates.Game;
 
-public sealed class GameWindow(IGameGui gameGui, string addonName)
+public class GameWindow(IGameGui gameGui, string addonName)
 {
     public AtkUnitBasePtr Addon => gameGui.GetAddonByName(addonName);
 

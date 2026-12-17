@@ -17,8 +17,7 @@ public sealed class ApplyButton : Window
     private readonly GlamourSelection glamourSelection;
     private readonly BardingCatalog bardingCatalog;
 
-    public ApplyButton(BardingList bardingList, GlamourSelection glamourSelection, BardingCatalog bardingCatalog)
-        : base("##ApplyGlamourBarding", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoFocusOnAppearing)
+    public ApplyButton(BardingList bardingList, GlamourSelection glamourSelection, BardingCatalog bardingCatalog) : base("##ApplyGlamourBarding", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoFocusOnAppearing)
     {
         this.bardingList = bardingList;
         this.glamourSelection = glamourSelection;
@@ -30,13 +29,12 @@ public sealed class ApplyButton : Window
 
     public override bool DrawConditions()
     {
-        return bardingList.Window.IsOpen;
+        return bardingList.IsOpen;
     }
 
     public override void PreDraw()
     {
-        var list = bardingList.Window;
-        ImGui.SetNextWindowPos(list.Position + list.Size * PositionInList);
+        ImGui.SetNextWindowPos(bardingList.Position + bardingList.Size * PositionInList);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, Vector2.One);
     }
@@ -48,8 +46,8 @@ public sealed class ApplyButton : Window
 
     public override void Draw()
     {
-        var set = glamourSelection.FindCurrent();
-        if (set == null)
+        var glamour = glamourSelection.FindCurrent();
+        if (glamour == null)
         {
             DrawDisabledButton("Choose a plate or set with Apply Glamour in the Companion window first");
             return;
@@ -62,10 +60,10 @@ public sealed class ApplyButton : Window
         }
 
         var slot = bardingList.OpenSlot.Value;
-        var piece = set.PieceFor(slot);
+        var piece = glamour.PieceFor(slot);
         if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
         {
-            DrawDisabledButton($"Already wearing the piece from {set.Name}");
+            DrawDisabledButton($"Already wearing the piece from {glamour.Name}");
             return;
         }
 
@@ -76,9 +74,9 @@ public sealed class ApplyButton : Window
             return;
         }
 
-        if (Buttons.DrawText(Label, $"{set.Name}: {bardingCatalog.NameOf(piece)}", FindButtonSize()))
+        if (Buttons.DrawText(Label, $"{glamour.Name}: {bardingCatalog.NameOf(piece)}", FindButtonSize()))
         {
-            bardingList.PutOnPieceFrom(set, slot);
+            bardingList.PutOnPieceFrom(glamour, slot);
         }
     }
 
@@ -89,7 +87,7 @@ public sealed class ApplyButton : Window
 
     private Vector2 FindButtonSize()
     {
-        var size = bardingList.Window.Size * SizeInList;
+        var size = bardingList.Size * SizeInList;
         var smallestSize = ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2;
         return Vector2.Max(size, smallestSize);
     }

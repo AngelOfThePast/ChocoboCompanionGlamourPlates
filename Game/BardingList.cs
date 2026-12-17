@@ -7,7 +7,7 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace ChocoboCompanionGlamourPlates.Game;
 
-public sealed unsafe class BardingList : IDisposable
+public sealed unsafe class BardingList : GameWindow, IDisposable
 {
     private const string AddonName = "BuddyEquipList";
     private const int OpenListEvent = 16;
@@ -17,14 +17,11 @@ public sealed unsafe class BardingList : IDisposable
 
     private readonly IAgentLifecycle agentLifecycle;
 
-    public BardingList(IGameGui gameGui, IAgentLifecycle agentLifecycle)
+    public BardingList(IGameGui gameGui, IAgentLifecycle agentLifecycle) : base(gameGui, AddonName)
     {
         this.agentLifecycle = agentLifecycle;
-        Window = new GameWindow(gameGui, AddonName);
         agentLifecycle.RegisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, OnCompanionWindowEvent);
     }
-
-    public GameWindow Window { get; }
 
     public BardingSlot? OpenSlot { get; private set; }
 
@@ -33,10 +30,10 @@ public sealed unsafe class BardingList : IDisposable
         agentLifecycle.UnregisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, OnCompanionWindowEvent);
     }
 
-    public void PutOnPieceFrom(BardingSet set, BardingSlot slot)
+    public void PutOnPieceFrom(Outfit outfit, BardingSlot slot)
     {
         var wornPiece = Chocobo.ReadWornBarding().PieceFor(slot);
-        var piece = set.PieceFor(slot);
+        var piece = outfit.PieceFor(slot);
         if (piece == wornPiece)
         {
             return;
@@ -55,7 +52,7 @@ public sealed unsafe class BardingList : IDisposable
 
     private void Pick(BardingSlot slot, byte barding)
     {
-        if (!Window.IsOpen)
+        if (!IsOpen)
         {
             return;
         }
@@ -65,7 +62,7 @@ public sealed unsafe class BardingList : IDisposable
         values[1].SetInt((int)slot);
         values[2].SetInt(barding);
 
-        var addon = (AtkUnitBase*)Window.Addon.Address;
+        var addon = (AtkUnitBase*)Addon.Address;
         addon->FireCallback(PickBardingValueCount, values, true);
     }
 

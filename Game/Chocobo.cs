@@ -7,10 +7,10 @@ public static unsafe class Chocobo
 {
     public const byte NoBarding = 0;
 
-    public static BardingSet ReadWornBarding()
+    public static Outfit ReadWornBarding()
     {
         var worn = UIState.Instance()->Buddy.CompanionInfo.BuddyEquipRowIds;
-        return new BardingSet
+        return new Outfit
         {
             Head = worn[(int)BardingSlot.Head],
             Body = worn[(int)BardingSlot.Body],
@@ -18,9 +18,9 @@ public static unsafe class Chocobo
         };
     }
 
-    public static bool OwnsAllPieces(BardingSet set)
+    public static bool OwnsAllPieces(Outfit outfit)
     {
-        return Owns(set.Head) && Owns(set.Body) && Owns(set.Legs);
+        return Owns(outfit.Head) && Owns(outfit.Body) && Owns(outfit.Legs);
     }
 
     public static bool Owns(byte barding)

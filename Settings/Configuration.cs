@@ -12,7 +12,7 @@ public sealed class Configuration : IPluginConfiguration
     private IDalamudPluginInterface? pluginInterface;
 
     public int Version { get; set; } = 1;
-    public List<BardingSet> Plates { get; set; } = [];
+    public List<GlamourPlate> Plates { get; set; } = [];
     public Guid? SelectedSetId { get; set; }
     public PlateSortOrder PlateSortOrder { get; set; }
     public SetSortOrder SetSortOrder { get; set; }
@@ -37,15 +37,15 @@ public sealed class Configuration : IPluginConfiguration
         pluginInterface?.SavePluginConfig(this);
     }
 
-    public BardingSet AddPlate(BardingSet pieces)
+    public GlamourPlate AddPlate(Outfit pieces)
     {
-        var defaultName = BardingSet.DefaultNameFor(FindNextPlateNumber());
+        var defaultName = GlamourPlate.DefaultNameFor(FindNextPlateNumber());
         return AddPlate(pieces, defaultName);
     }
 
-    public BardingSet AddPlate(BardingSet pieces, string name)
+    public GlamourPlate AddPlate(Outfit pieces, string name)
     {
-        var plate = new BardingSet();
+        var plate = new GlamourPlate();
         plate.Number = FindNextPlateNumber();
         plate.Name = name;
         plate.CopyPiecesFrom(pieces);
@@ -54,26 +54,26 @@ public sealed class Configuration : IPluginConfiguration
         return plate;
     }
 
-    public void RemovePlate(BardingSet plate)
+    public void RemovePlate(GlamourPlate plate)
     {
         Plates.Remove(plate);
         CloseNumberGaps();
         Save();
     }
 
-    public void RenamePlate(BardingSet plate, string name)
+    public void RenamePlate(GlamourPlate plate, string name)
     {
         plate.Name = name;
         Save();
     }
 
-    public void UpdatePlate(BardingSet plate, BardingSet pieces)
+    public void UpdatePlate(GlamourPlate plate, Outfit pieces)
     {
         plate.CopyPiecesFrom(pieces);
         Save();
     }
 
-    public void SwapPlateNumber(BardingSet plate, int newNumber)
+    public void SwapPlateNumber(GlamourPlate plate, int newNumber)
     {
         var highestNumber = Plates.Count;
         var allowedNumber = Math.Clamp(newNumber, 1, highestNumber);

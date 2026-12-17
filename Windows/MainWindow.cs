@@ -10,11 +10,10 @@ public sealed class MainWindow : Window
     private readonly GameWindow companionWindow;
     private readonly BardingList bardingList;
     private readonly Configuration configuration;
-    private readonly PlatesTab platesTab;
-    private readonly SetsTab setsTab;
+    private readonly GlamourTab platesTab;
+    private readonly GlamourTab setsTab;
 
-    public MainWindow(GameWindow companionWindow, BardingList bardingList, Configuration configuration, PlatesTab platesTab, SetsTab setsTab)
-        : base("Companion Glamour Plates", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse)
+    public MainWindow(GameWindow companionWindow, BardingList bardingList, Configuration configuration, GlamourTab platesTab, GlamourTab setsTab) : base("Companion Glamour Plates", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse)
     {
         this.companionWindow = companionWindow;
         this.bardingList = bardingList;
@@ -29,7 +28,7 @@ public sealed class MainWindow : Window
 
     public override bool DrawConditions()
     {
-        return companionWindow.IsOpen && !bardingList.Window.IsOpen;
+        return companionWindow.IsOpen && !bardingList.IsOpen;
     }
 
     public override void PreDraw()
@@ -42,49 +41,21 @@ public sealed class MainWindow : Window
     {
         if (configuration.Plates.Count > 0)
         {
-            DrawTabsWithPlatesFirst();
+            DrawTabs("platesFirst", platesTab, setsTab);
         }
         else
         {
-            DrawTabsWithSetsFirst();
+            DrawTabs("setsFirst", setsTab, platesTab);
         }
     }
 
-    private void DrawTabsWithPlatesFirst()
+    private static void DrawTabs(string id, GlamourTab firstTab, GlamourTab secondTab)
     {
-        if (ImGui.BeginTabBar("platesFirst"))
+        if (ImGui.BeginTabBar(id))
         {
-            DrawPlatesTab();
-            DrawSetsTab();
+            firstTab.Draw();
+            secondTab.Draw();
             ImGui.EndTabBar();
-        }
-    }
-
-    private void DrawTabsWithSetsFirst()
-    {
-        if (ImGui.BeginTabBar("setsFirst"))
-        {
-            DrawSetsTab();
-            DrawPlatesTab();
-            ImGui.EndTabBar();
-        }
-    }
-
-    private void DrawPlatesTab()
-    {
-        if (ImGui.BeginTabItem("Glamour Plates"))
-        {
-            platesTab.Draw();
-            ImGui.EndTabItem();
-        }
-    }
-
-    private void DrawSetsTab()
-    {
-        if (ImGui.BeginTabItem("Sets"))
-        {
-            setsTab.Draw();
-            ImGui.EndTabItem();
         }
     }
 }

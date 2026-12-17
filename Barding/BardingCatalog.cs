@@ -63,11 +63,11 @@ public sealed class BardingCatalog
         }
     }
 
-    public string? FindReasonNotWearable(BardingSet set)
+    public string? FindReasonNotWearable(Outfit outfit)
     {
         foreach (var slot in Enum.GetValues<BardingSlot>())
         {
-            var reason = FindReasonNotWearable(set.PieceFor(slot));
+            var reason = FindReasonNotWearable(outfit.PieceFor(slot));
             if (reason != null)
             {
                 return reason;
@@ -121,20 +121,12 @@ public sealed class BardingCatalog
 
     private BardingSet CreateFullSet(byte barding)
     {
-        return new BardingSet
+        return new BardingSet(barding, NameOf(barding))
         {
-            Id = CreatePermanentId(barding),
-            Name = NameOf(barding),
             Head = PieceOrNone(barding, BardingSlot.Head),
             Body = PieceOrNone(barding, BardingSlot.Body),
             Legs = PieceOrNone(barding, BardingSlot.Legs),
         };
-    }
-
-    // The same barding always gets the same ID, so the chosen set is still known after a restart.
-    private static Guid CreatePermanentId(byte barding)
-    {
-        return new Guid(barding, 0, 0, new byte[8]);
     }
 
     private byte PieceOrNone(byte barding, BardingSlot slot)

@@ -6,11 +6,13 @@ using Dalamud.Bindings.ImGui;
 
 namespace ChocoboCompanionGlamourPlates.Windows.Settings;
 
-public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog bardingCatalog)
+public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog bardingCatalog) : SettingsPage
 {
     private readonly SearchBox searchBox = new("Search sets");
 
-    public void Draw()
+    public override string Title => "Sets";
+
+    public override void Draw()
     {
         DrawSortOptions();
         ImGui.Separator();

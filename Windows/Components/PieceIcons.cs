@@ -23,9 +23,9 @@ public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider t
         CenterLabelOverIcon(slot.ToString());
     }
 
-    public void EndPieceWithIcon(BardingSet set, BardingSlot slot)
+    public void EndPieceWithIcon(Outfit outfit, BardingSlot slot)
     {
-        var barding = set.PieceFor(slot);
+        var barding = outfit.PieceFor(slot);
         DrawIcon(bardingCatalog.IconOf(barding, slot));
         Tooltip.ShowOnHover(bardingCatalog.NameOf(barding));
         ImGui.EndGroup();

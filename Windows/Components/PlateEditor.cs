@@ -1,4 +1,3 @@
-using System;
 using ChocoboCompanionGlamourPlates.Barding;
 using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Bindings.ImGui;
@@ -12,16 +11,16 @@ public sealed class PlateEditor(Configuration configuration)
     private const int MaxNameLength = 40;
     private const float NameInputWidth = 200;
 
-    private Guid? renamingPlateId;
+    private GlamourPlate? renamingPlate;
     private string renameText = string.Empty;
     private bool shouldFocusNameInput;
 
-    public bool IsRenaming(BardingSet plate)
+    public bool IsRenaming(Glamour glamour)
     {
-        return plate.Id == renamingPlateId;
+        return glamour == renamingPlate;
     }
 
-    public void DrawNameInput(BardingSet plate)
+    public void DrawNameInput()
     {
         if (shouldFocusNameInput)
         {
@@ -33,11 +32,11 @@ public sealed class PlateEditor(Configuration configuration)
         ImGui.InputText("##rename", ref renameText, MaxNameLength);
         if (ImGui.IsItemDeactivated())
         {
-            FinishRenaming(plate);
+            FinishRenaming();
         }
     }
 
-    public void DrawRenameButton(BardingSet plate)
+    public void DrawRenameButton(GlamourPlate plate)
     {
         if (Buttons.DrawIcon(FontAwesomeIcon.PencilAlt, "Rename this plate"))
         {
@@ -45,7 +44,7 @@ public sealed class PlateEditor(Configuration configuration)
         }
     }
 
-    public void DrawDeleteButton(BardingSet plate)
+    public void DrawDeleteButton(GlamourPlate plate)
     {
         var isClicked = Buttons.DrawIcon(FontAwesomeIcon.Trash, "Hold Ctrl and click to delete");
         if (isClicked && ImGui.GetIO().KeyCtrl)
@@ -54,18 +53,19 @@ public sealed class PlateEditor(Configuration configuration)
         }
     }
 
-    private void StartRenaming(BardingSet plate)
+    private void StartRenaming(GlamourPlate plate)
     {
-        renamingPlateId = plate.Id;
+        renamingPlate = plate;
         renameText = plate.Name;
         shouldFocusNameInput = true;
     }
 
-    private void FinishRenaming(BardingSet plate)
+    private void FinishRenaming()
     {
-        renamingPlateId = null;
+        var plate = renamingPlate;
+        renamingPlate = null;
         var newName = renameText.Trim();
-        if (newName.Length == 0 || newName == plate.Name)
+        if (plate == null || newName.Length == 0 || newName == plate.Name)
         {
             return;
         }
