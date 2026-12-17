@@ -25,10 +25,7 @@ public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider t
         }
 
         ImGui.BeginGroup();
-
-        var labelWidth = ImGui.CalcTextSize(slot.ToString()).X;
-        var emptySpace = MathF.Max(0, GetIconSize() - labelWidth);
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(emptySpace / 2));
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(MathF.Max(0, GetIconSize() - ImGui.CalcTextSize(slot.ToString()).X) / 2));
     }
 
     public void EndPieceWithIcon(Outfit outfit, BardingSlot slot)
@@ -38,14 +35,12 @@ public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider t
         var size = new Vector2(GetIconSize());
         if (icon != 0)
         {
-            var texture = textureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty();
-            ImGui.Image(texture.Handle, size);
+            ImGui.Image(textureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty().Handle, size);
         }
         else
         {
             ImGui.Dummy(size);
-            var borderColor = ImGui.GetColorU32(ImGuiCol.Border);
-            ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), borderColor);
+            ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), ImGui.GetColorU32(ImGuiCol.Border));
         }
 
         Tooltip.ShowOnHover(bardingCatalog.NameOf(barding));

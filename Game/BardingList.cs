@@ -74,15 +74,12 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
         values[0].SetInt(PickBardingEvent);
         values[1].SetInt((int)slot);
         values[2].SetInt(barding);
-
-        var addon = (AtkUnitBase*)Addon.Address;
-        addon->FireCallback(PickBardingValueCount, values, true);
+        ((AtkUnitBase*)Addon.Address)->FireCallback(PickBardingValueCount, values, true);
     }
 
     private void OnCompanionWindowEvent(AgentEvent type, AgentArgs args)
     {
-        var received = args as AgentReceiveEventArgs;
-        if (received == null || received.ValueCount < OpenListValueCount)
+        if (args is not AgentReceiveEventArgs received || received.ValueCount < OpenListValueCount)
         {
             return;
         }

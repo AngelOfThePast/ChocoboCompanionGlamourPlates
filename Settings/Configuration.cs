@@ -30,8 +30,7 @@ public sealed class Configuration : IPluginConfiguration
 
     public static Configuration Load(IDalamudPluginInterface pluginInterface)
     {
-        var configuration = pluginInterface.GetPluginConfig() as Configuration;
-        if (configuration == null)
+        if (pluginInterface.GetPluginConfig() is not Configuration configuration)
         {
             configuration = new Configuration();
         }
@@ -48,8 +47,7 @@ public sealed class Configuration : IPluginConfiguration
 
     public GlamourPlate AddPlate(Outfit pieces)
     {
-        var defaultName = GlamourPlate.DefaultNameFor(FindNextPlateNumber());
-        return AddPlate(pieces, defaultName);
+        return AddPlate(pieces, GlamourPlate.DefaultNameFor(FindNextPlateNumber()));
     }
 
     public GlamourPlate AddPlate(Outfit pieces, string name)
@@ -72,8 +70,7 @@ public sealed class Configuration : IPluginConfiguration
 
     public void SwapPlateNumber(GlamourPlate plate, int newNumber)
     {
-        var highestNumber = Plates.Count;
-        var allowedNumber = Math.Clamp(newNumber, 1, highestNumber);
+        var allowedNumber = Math.Clamp(newNumber, 1, Plates.Count);
         var plateToSwapWith = Plates.Find(other => other.Number == allowedNumber);
         if (plateToSwapWith == null)
         {

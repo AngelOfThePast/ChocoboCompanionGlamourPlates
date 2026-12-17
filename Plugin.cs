@@ -28,16 +28,13 @@ public sealed class Plugin : IDalamudPlugin
         this.pluginInterface = pluginInterface;
         this.commandManager = commandManager;
         var configuration = Configuration.Load(pluginInterface);
-        var companionWindow = new GameWindow(gameGui, "Buddy");
         var bardingCatalog = new BardingCatalog(dataManager);
         var glamourSelection = new GlamourSelection(configuration, bardingCatalog);
         bardingList = new BardingList(gameGui, agentLifecycle);
         settingsWindow = new SettingsWindow(configuration, bardingCatalog);
         largeText = new LargeText(pluginInterface);
         var pieceIcons = new PieceIcons(bardingCatalog, textureProvider);
-        var platesTab = new PlatesTab(configuration, settingsWindow, glamourSelection, bardingCatalog, pieceIcons, largeText);
-        var setsTab = new SetsTab(configuration, settingsWindow, glamourSelection, bardingCatalog, pieceIcons, largeText);
-        windowSystem.AddWindow(new MainWindow(companionWindow, bardingList, configuration, platesTab, setsTab));
+        windowSystem.AddWindow(new MainWindow(new GameWindow(gameGui, "Buddy"), bardingList, configuration, new PlatesTab(configuration, settingsWindow, glamourSelection, bardingCatalog, pieceIcons, largeText), new SetsTab(configuration, settingsWindow, glamourSelection, bardingCatalog, pieceIcons, largeText)));
         windowSystem.AddWindow(settingsWindow);
         windowSystem.AddWindow(new ApplyButton(bardingList, glamourSelection, bardingCatalog));
         pluginInterface.UiBuilder.Draw += windowSystem.Draw;

@@ -26,21 +26,26 @@ public sealed class BardingCatalog
     public BardingCatalog(IDataManager dataManager)
     {
         bardings = dataManager.GetExcelSheet<BuddyEquip>();
-        foreach (var row in bardings.OrderBy(row => row.Order))
+        foreach (var row in bardings.Where(row => row.RowId != Chocobo.NoBarding && row.RowId <= byte.MaxValue && !row.Name.IsEmpty).OrderBy(row => row.Order))
         {
-            var isRealBarding = row.RowId != Chocobo.NoBarding && row.RowId <= byte.MaxValue && !row.Name.IsEmpty;
-            if (!isRealBarding)
+            var barding = (byte)row.RowId;
+            var set = new BardingSet(barding, row.Name.ExtractText());
+            if (row.IconHead != 0)
             {
-                continue;
+                set.Head = barding;
             }
 
-            var barding = (byte)row.RowId;
-            FullSets.Add(new BardingSet(barding, NameOf(barding))
+            if (row.IconBody != 0)
             {
-                Head = PieceOrNone(barding, BardingSlot.Head),
-                Body = PieceOrNone(barding, BardingSlot.Body),
-                Legs = PieceOrNone(barding, BardingSlot.Legs),
-            });
+                set.Body = barding;
+            }
+
+            if (row.IconLegs != 0)
+            {
+                set.Legs = barding;
+            }
+
+            FullSets.Add(set);
         }
     }
 
@@ -60,19 +65,17 @@ public sealed class BardingCatalog
 
     public string NameOf(byte barding)
     {
-        var name = bardings.GetRowOrDefault(barding)?.Name.ExtractText();
-        if (string.IsNullOrEmpty(name))
+        if (!bardings.TryGetRow(barding, out var row) || row.Name.IsEmpty)
         {
             return "None";
         }
 
-        return name;
+        return row.Name.ExtractText();
     }
 
     public uint IconOf(byte barding, BardingSlot slot)
     {
-        var row = bardings.GetRowOrDefault(barding);
-        if (row == null)
+        if (!bardings.TryGetRow(barding, out var row))
         {
             return 0;
         }
@@ -80,11 +83,11 @@ public sealed class BardingCatalog
         switch (slot)
         {
             case BardingSlot.Head:
-                return row.Value.IconHead;
+                return row.IconHead;
             case BardingSlot.Body:
-                return row.Value.IconBody;
+                return row.IconBody;
             case BardingSlot.Legs:
-                return row.Value.IconLegs;
+                return row.IconLegs;
             default:
                 throw new ArgumentOutOfRangeException(nameof(slot));
         }
@@ -111,31 +114,18 @@ public sealed class BardingCatalog
             return $"This character doesn't own {NameOf(barding)}";
         }
 
-        var row = bardings.GetRowOrDefault(barding);
-        if (row == null)
+        if (!bardings.TryGetRow(barding, out var row))
         {
             return null;
         }
 
-        var grandCompany = row.Value.GrandCompany;
-        var isForEveryone = grandCompany.RowId == 0;
-        if (isForEveryone || Chocobo.IsInGrandCompany(grandCompany.RowId))
+        var grandCompany = row.GrandCompany;
+        if (grandCompany.RowId == 0 || Chocobo.IsInGrandCompany(grandCompany.RowId))
         {
             return null;
         }
 
         return $"{NameOf(barding)} is only for this Grand Company: {grandCompany.Value.Name.ExtractText()}";
-    }
-
-    private byte PieceOrNone(byte barding, BardingSlot slot)
-    {
-        var hasPiece = IconOf(barding, slot) != 0;
-        if (hasPiece)
-        {
-            return barding;
-        }
-
-        return Chocobo.NoBarding;
     }
 
     #endregion

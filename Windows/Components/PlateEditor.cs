@@ -66,8 +66,7 @@ public sealed class PlateEditor(Configuration configuration)
 
     public void DrawDeleteButton(GlamourPlate plate)
     {
-        var isClicked = Buttons.DrawIcon(FontAwesomeIcon.Trash, "Hold Ctrl and click to delete");
-        if (isClicked && ImGui.GetIO().KeyCtrl)
+        if (Buttons.DrawIcon(FontAwesomeIcon.Trash, "Hold Ctrl and click to delete") && ImGui.GetIO().KeyCtrl)
         {
             configuration.RemovePlate(plate);
         }

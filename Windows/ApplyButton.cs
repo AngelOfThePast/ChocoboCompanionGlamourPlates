@@ -60,13 +60,12 @@ public sealed class ApplyButton : Window
             return;
         }
 
-        if (bardingList.OpenSlot == null)
+        if (bardingList.OpenSlot is not BardingSlot slot)
         {
             DrawDisabledButton("Close this list and open it again");
             return;
         }
 
-        var slot = bardingList.OpenSlot.Value;
         var piece = glamour.PieceFor(slot);
         if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
         {
@@ -94,9 +93,7 @@ public sealed class ApplyButton : Window
 
     private Vector2 FindButtonSize()
     {
-        var size = bardingList.Size * SizeInList;
-        var smallestSize = ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2;
-        return Vector2.Max(size, smallestSize);
+        return Vector2.Max(bardingList.Size * SizeInList, ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2);
     }
 
     #endregion

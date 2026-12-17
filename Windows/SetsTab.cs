@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 
@@ -41,17 +42,11 @@ public sealed class SetsTab : GlamourTab
 
     protected override IReadOnlyList<Glamour> FindGlamours()
     {
-        var sets = new List<Glamour>();
-        foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder))
-        {
-            var isHidden = configuration.HiddenSetIds.Contains(set.Id) || (configuration.HideDisabledSets && IsGreyedOut(set));
-            if (Chocobo.OwnsAllPieces(set) && !isHidden)
-            {
-                sets.Add(set);
-            }
-        }
-
-        return sets;
+        return bardingCatalog.GetFullSets(configuration.SetSortOrder)
+            .Where(Chocobo.OwnsAllPieces)
+            .Where(set => !configuration.HiddenSetIds.Contains(set.Id))
+            .Where(set => !configuration.HideDisabledSets || !IsGreyedOut(set))
+            .ToList<Glamour>();
     }
 
     protected override void DrawToolbarButtons()
@@ -86,8 +81,7 @@ public sealed class SetsTab : GlamourTab
         }
 
         ImGui.SameLine();
-        var isAlreadyPlate = configuration.Plates.Exists(plate => plate.Name == glamour.Name && plate.HasSamePieces(glamour));
-        if (isAlreadyPlate)
+        if (configuration.Plates.Exists(plate => plate.Name == glamour.Name && plate.HasSamePieces(glamour)))
         {
             Buttons.DrawDisabledIcon(FontAwesomeIcon.Plus, "Already in your glamour plates");
         }

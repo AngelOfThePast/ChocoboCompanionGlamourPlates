@@ -21,14 +21,13 @@ public sealed class ScrollArea
     public bool Start(float contentWidth)
     {
         var maxHeight = UnscaledMaxHeight * ImGuiHelpers.GlobalScale;
-        var height = MathF.Min(contentHeight, maxHeight);
         var width = contentWidth;
         if (contentHeight > maxHeight)
         {
             width += ImGui.GetStyle().ScrollbarSize;
         }
 
-        isVisible = ImGui.BeginChild("list", new Vector2(MathF.Max(1, width), MathF.Max(1, height)));
+        isVisible = ImGui.BeginChild("list", new Vector2(MathF.Max(1, width), MathF.Max(1, MathF.Min(contentHeight, maxHeight))));
         return isVisible;
     }
 

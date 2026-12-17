@@ -33,8 +33,7 @@ public sealed class CenteredRows
     {
         currentRow = ImGui.GetID(id);
         var rowWidth = rowWidths.GetValueOrDefault(currentRow, WidestRow);
-        var emptySpace = MathF.Max(0, WidestRow - rowWidth);
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(emptySpace / 2));
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(MathF.Max(0, WidestRow - rowWidth) / 2));
         ImGui.BeginGroup();
     }
 

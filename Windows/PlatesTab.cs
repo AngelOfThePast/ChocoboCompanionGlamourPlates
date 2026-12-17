@@ -59,14 +59,7 @@ public sealed class PlatesTab : GlamourTab
             plates = configuration.Plates.OrderBy(plate => plate.Name, StringComparer.CurrentCultureIgnoreCase);
         }
 
-        foreach (var plate in plates)
-        {
-            if (!glamourSelection.IsCurrent(plate))
-            {
-                glamours.Add(plate);
-            }
-        }
-
+        glamours.AddRange(plates.Where(plate => !glamourSelection.IsCurrent(plate)));
         return glamours;
     }
 

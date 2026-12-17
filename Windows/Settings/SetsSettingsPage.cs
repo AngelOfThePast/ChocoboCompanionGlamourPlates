@@ -1,3 +1,4 @@
+using System.Linq;
 using Dalamud.Bindings.ImGui;
 
 namespace ChocoboCompanionGlamourPlates;
@@ -42,29 +43,22 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
         searchBox.DrawFullWidth();
         if (ImGui.BeginChild("sets"))
         {
-            foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder))
+            foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder).Where(Chocobo.OwnsAllPieces).Where(searchBox.Matches))
             {
-                if (!Chocobo.OwnsAllPieces(set) || !searchBox.Matches(set))
-                {
-                    continue;
-                }
-
                 var isHidden = configuration.HiddenSetIds.Contains(set.Id);
-                if (!ImGui.Checkbox($"{set.Name}##{set.Id}", ref isHidden))
+                if (ImGui.Checkbox($"{set.Name}##{set.Id}", ref isHidden))
                 {
-                    continue;
-                }
+                    if (isHidden)
+                    {
+                        configuration.HiddenSetIds.Add(set.Id);
+                    }
+                    else
+                    {
+                        configuration.HiddenSetIds.Remove(set.Id);
+                    }
 
-                if (isHidden)
-                {
-                    configuration.HiddenSetIds.Add(set.Id);
+                    configuration.Save();
                 }
-                else
-                {
-                    configuration.HiddenSetIds.Remove(set.Id);
-                }
-
-                configuration.Save();
             }
         }
 
