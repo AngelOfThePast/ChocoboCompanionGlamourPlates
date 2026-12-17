@@ -1,8 +1,10 @@
 using System.Numerics;
+using ChocoboCompanionGlamourPlates.Barding;
+using ChocoboCompanionGlamourPlates.Game;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Windows;
 
 public sealed class ApplyButton : Window
 {

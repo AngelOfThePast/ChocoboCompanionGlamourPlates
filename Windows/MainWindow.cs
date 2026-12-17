@@ -1,12 +1,17 @@
 using System;
+using ChocoboCompanionGlamourPlates.Barding;
+using ChocoboCompanionGlamourPlates.Game;
+using ChocoboCompanionGlamourPlates.Settings;
+using ChocoboCompanionGlamourPlates.Windows.Components;
+using ChocoboCompanionGlamourPlates.Windows.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.ManagedFontAtlas;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Windows;
 
-public sealed class SetsWindow : Window, IDisposable
+public sealed class MainWindow : Window, IDisposable
 {
     private const float NameFontSize = 24;
 
@@ -15,9 +20,9 @@ public sealed class SetsWindow : Window, IDisposable
     private readonly Configuration configuration;
     private readonly IFontHandle nameFont;
     private readonly PlatesTab platesTab;
-    private readonly OwnedBardingTab ownedBardingTab;
+    private readonly SetsTab setsTab;
 
-    public SetsWindow(GameWindow companionWindow, BardingList bardingList, Configuration configuration, SettingsWindow settingsWindow, GlamourSelection glamourSelection, BardingCatalog bardingCatalog, PieceIcons pieceIcons, IDalamudPluginInterface pluginInterface)
+    public MainWindow(GameWindow companionWindow, BardingList bardingList, Configuration configuration, SettingsWindow settingsWindow, GlamourSelection glamourSelection, BardingCatalog bardingCatalog, PieceIcons pieceIcons, IDalamudPluginInterface pluginInterface)
         : base("Companion Glamour Plates", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse)
     {
         this.companionWindow = companionWindow;
@@ -26,7 +31,7 @@ public sealed class SetsWindow : Window, IDisposable
         nameFont = pluginInterface.UiBuilder.FontAtlas.NewDelegateFontHandle(
             font => font.OnPreBuild(toolkit => toolkit.AddDalamudDefaultFont(NameFontSize)));
         platesTab = new PlatesTab(configuration, settingsWindow, glamourSelection, bardingCatalog, pieceIcons, nameFont, pluginInterface);
-        ownedBardingTab = new OwnedBardingTab(configuration, settingsWindow, bardingCatalog, glamourSelection, pieceIcons, nameFont, pluginInterface);
+        setsTab = new SetsTab(configuration, settingsWindow, bardingCatalog, glamourSelection, pieceIcons, nameFont, pluginInterface);
         IsOpen = true;
         ShowCloseButton = false;
         RespectCloseHotkey = false;
@@ -41,7 +46,7 @@ public sealed class SetsWindow : Window, IDisposable
 
     public override void Draw()
     {
-        if (configuration.Sets.Count > 0)
+        if (configuration.Plates.Count > 0)
             DrawTabs("platesFirst", DrawPlatesTab, DrawSetsTab);
         else
             DrawTabs("setsFirst", DrawSetsTab, DrawPlatesTab);
@@ -60,7 +65,7 @@ public sealed class SetsWindow : Window, IDisposable
 
     private void DrawPlatesTab() => DrawTab("Glamour Plates", platesTab.Draw);
 
-    private void DrawSetsTab() => DrawTab("Sets", ownedBardingTab.Draw);
+    private void DrawSetsTab() => DrawTab("Sets", setsTab.Draw);
 
     private static void DrawTab(string name, Action drawContent)
     {

@@ -1,6 +1,6 @@
 using System;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Barding;
 
 public sealed class BardingSet
 {

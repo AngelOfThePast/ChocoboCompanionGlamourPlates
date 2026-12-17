@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Dalamud.Bindings.ImGui;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Windows.Components;
 
 public sealed class CenteredRows
 {

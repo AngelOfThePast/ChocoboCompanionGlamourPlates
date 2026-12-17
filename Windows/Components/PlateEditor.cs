@@ -1,11 +1,13 @@
 using System;
+using ChocoboCompanionGlamourPlates.Barding;
+using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using Dalamud.Plugin;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Windows.Components;
 
 public sealed class PlateEditor(Configuration configuration, IDalamudPluginInterface pluginInterface)
 {

@@ -1,6 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ChocoboCompanionGlamourPlates.Barding;
+using ChocoboCompanionGlamourPlates.Game;
+using ChocoboCompanionGlamourPlates.Settings;
+using ChocoboCompanionGlamourPlates.Windows.Components;
+using ChocoboCompanionGlamourPlates.Windows.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Colors;
@@ -9,7 +14,7 @@ using Dalamud.Interface.ManagedFontAtlas;
 using Dalamud.Interface.Utility;
 using Dalamud.Plugin;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Windows;
 
 public sealed class PlatesTab(
     Configuration configuration,
@@ -33,7 +38,7 @@ public sealed class PlatesTab(
         centeredRows.StartFrame();
         centeredRows.Draw("toolbar", DrawToolbar);
         ImGui.Separator();
-        scrollArea.Draw(centeredRows.WidestRow, DrawSavedSets);
+        scrollArea.Draw(centeredRows.WidestRow, DrawPlates);
     }
 
     private void DrawToolbar()
@@ -52,37 +57,37 @@ public sealed class PlatesTab(
             ImGui.SetTooltip("Sort or renumber plates");
     }
 
-    private void DrawSavedSets()
+    private void DrawPlates()
     {
-        var shownSets = FindShownSets();
-        if (shownSets.Count == 0)
+        var shownPlates = FindShownPlates();
+        if (shownPlates.Count == 0)
         {
             centeredRows.Draw("message", () => ImGui.TextDisabled("No glamour plates saved yet."));
             return;
         }
 
-        var matchingSets = shownSets.Where(MatchesSearch).ToArray();
-        if (matchingSets.Length == 0)
+        var matchingPlates = shownPlates.Where(MatchesSearch).ToArray();
+        if (matchingPlates.Length == 0)
         {
             centeredRows.Draw("message", () => ImGui.TextDisabled("No glamour plates match."));
             return;
         }
 
         var worn = Chocobo.ReadWornBarding();
-        foreach (var set in matchingSets)
+        foreach (var plate in matchingPlates)
         {
-            if (set != matchingSets[0])
+            if (plate != matchingPlates[0])
                 ImGui.Separator();
-            DrawSet(set, worn);
+            DrawPlate(plate, worn);
         }
     }
 
-    private List<BardingSet> FindShownSets()
+    private List<BardingSet> FindShownPlates()
     {
-        var shownSets = SortPlates(configuration.Sets).Where(set => !glamourSelection.IsCurrent(set)).ToList();
+        var shownPlates = SortPlates(configuration.Plates).Where(plate => !glamourSelection.IsCurrent(plate)).ToList();
         if (glamourSelection.Current is { } current)
-            shownSets.Insert(0, current);
-        return shownSets;
+            shownPlates.Insert(0, current);
+        return shownPlates;
     }
 
     private IEnumerable<BardingSet> SortPlates(IEnumerable<BardingSet> plates) =>
@@ -90,94 +95,94 @@ public sealed class PlatesTab(
             ? plates.OrderBy(plate => plate.Name, StringComparer.CurrentCultureIgnoreCase)
             : plates.OrderBy(plate => plate.Number);
 
-    private bool IsSavedPlate(BardingSet set) => configuration.Sets.Contains(set);
+    private bool IsSavedPlate(BardingSet plate) => configuration.Plates.Contains(plate);
 
-    private bool MatchesSearch(BardingSet set) =>
-        set.Name.Contains(searchText.Trim(), StringComparison.OrdinalIgnoreCase);
+    private bool MatchesSearch(BardingSet plate) =>
+        plate.Name.Contains(searchText.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    private void DrawSet(BardingSet set, BardingSet worn)
+    private void DrawPlate(BardingSet plate, BardingSet worn)
     {
-        ImGui.PushID(set.Id.ToString());
+        ImGui.PushID(plate.Id.ToString());
         ImGui.Spacing();
-        centeredRows.Draw("name", () => plateEditor.DrawName(set, () => DrawName(set)));
-        centeredRows.Draw("pieces", () => pieceIcons.Draw(set, slot => DrawPieceLabel(set, worn, slot)));
-        if (IsSavedPlate(set))
-            centeredRows.Draw("buttons", () => DrawButtons(set, worn));
+        centeredRows.Draw("name", () => plateEditor.DrawName(plate, () => DrawName(plate)));
+        centeredRows.Draw("pieces", () => pieceIcons.Draw(plate, slot => DrawPieceLabel(plate, worn, slot)));
+        if (IsSavedPlate(plate))
+            centeredRows.Draw("buttons", () => DrawButtons(plate, worn));
         ImGui.PopID();
         ImGui.Spacing();
     }
 
-    private void DrawName(BardingSet set)
+    private void DrawName(BardingSet plate)
     {
         using var font = nameFont.Push();
-        ImGui.TextUnformatted(set.Name);
+        ImGui.TextUnformatted(plate.Name);
     }
 
-    private void DrawButtons(BardingSet set, BardingSet worn)
+    private void DrawButtons(BardingSet plate, BardingSet worn)
     {
-        plateEditor.DrawRenameButton(set);
+        plateEditor.DrawRenameButton(plate);
         ImGui.SameLine();
-        DrawUpdateButton(set, worn);
+        DrawUpdateButton(plate, worn);
         ImGui.SameLine();
-        plateEditor.DrawDeleteButton(set);
-        if (glamourSelection.IsCurrent(set))
+        plateEditor.DrawDeleteButton(plate);
+        if (glamourSelection.IsCurrent(plate))
             return;
 
         ImGui.SameLine();
-        DrawSelectButton(set);
+        DrawSelectButton(plate);
     }
 
-    private void DrawUpdateButton(BardingSet set, BardingSet worn)
+    private void DrawUpdateButton(BardingSet plate, BardingSet worn)
     {
-        var isUpToDate = set.HasSamePieces(worn);
+        var isUpToDate = plate.HasSamePieces(worn);
         ImGui.BeginDisabled(isUpToDate);
         if (ImGuiComponents.IconButton(FontAwesomeIcon.SyncAlt))
-            Update(set, worn);
+            Update(plate, worn);
         ImGui.EndDisabled();
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
             ImGui.SetTooltip(isUpToDate ? "Matches what your chocobo is wearing" : "Update this plate to what your chocobo is wearing");
     }
 
-    private void DrawPieceLabel(BardingSet set, BardingSet worn, BardingSlot slot)
+    private void DrawPieceLabel(BardingSet plate, BardingSet worn, BardingSlot slot)
     {
-        if (!glamourSelection.IsCurrent(set))
+        if (!glamourSelection.IsCurrent(plate))
             ImGui.TextUnformatted(slot.ToString());
-        else if (set.PieceFor(slot) == worn.PieceFor(slot))
+        else if (plate.PieceFor(slot) == worn.PieceFor(slot))
             ImGui.TextColored(ImGuiColors.HealerGreen, slot.ToString());
         else
-            DrawMissingPieceLabel(set, slot);
+            DrawMissingPieceLabel(plate, slot);
     }
 
-    private void DrawMissingPieceLabel(BardingSet set, BardingSlot slot)
+    private void DrawMissingPieceLabel(BardingSet plate, BardingSlot slot)
     {
         ImGui.TextColored(ImGuiColors.DalamudRed, slot.ToString());
         if (!ImGui.IsItemHovered())
             return;
 
-        ImGui.SetTooltip(bardingCatalog.FindReasonNotWearable(set.PieceFor(slot)) ?? $"Open the {slot} list and click Apply Glamour Barding");
+        ImGui.SetTooltip(bardingCatalog.FindReasonNotWearable(plate.PieceFor(slot)) ?? $"Open the {slot} list and click Apply Glamour Barding");
     }
 
-    private void DrawSelectButton(BardingSet set)
+    private void DrawSelectButton(BardingSet plate)
     {
         if (ImGui.Button("Apply Glamour"))
-            glamourSelection.Select(set);
+            glamourSelection.Select(plate);
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip("Use this plate in the barding lists");
     }
 
     private void AddWornBarding()
     {
-        var set = Chocobo.ReadWornBarding();
-        set.Number = configuration.FindNextPlateNumber();
-        set.Name = BardingSet.DefaultNameFor(set.Number);
-        configuration.Sets.Add(set);
+        var plate = Chocobo.ReadWornBarding();
+        plate.Number = configuration.FindNextPlateNumber();
+        plate.Name = BardingSet.DefaultNameFor(plate.Number);
+        configuration.Plates.Add(plate);
         searchText = string.Empty;
         pluginInterface.SavePluginConfig(configuration);
     }
 
-    private void Update(BardingSet set, BardingSet worn)
+    private void Update(BardingSet plate, BardingSet worn)
     {
-        set.CopyPiecesFrom(worn);
+        plate.CopyPiecesFrom(worn);
         pluginInterface.SavePluginConfig(configuration);
     }
 }

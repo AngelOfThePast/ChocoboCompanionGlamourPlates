@@ -1,11 +1,12 @@
 using System;
 using System.Numerics;
+using ChocoboCompanionGlamourPlates.Barding;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Textures;
 using Dalamud.Interface.Utility;
 using Dalamud.Plugin.Services;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Windows.Components;
 
 public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider textureProvider)
 {

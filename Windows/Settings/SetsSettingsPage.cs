@@ -1,9 +1,12 @@
 using System;
 using System.Linq;
+using ChocoboCompanionGlamourPlates.Barding;
+using ChocoboCompanionGlamourPlates.Game;
+using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Plugin;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Windows.Settings;
 
 public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog bardingCatalog, IDalamudPluginInterface pluginInterface)
 {

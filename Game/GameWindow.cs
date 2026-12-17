@@ -2,7 +2,7 @@ using System.Numerics;
 using Dalamud.Game.NativeWrapper;
 using Dalamud.Plugin.Services;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Game;
 
 public sealed class GameWindow(IGameGui gameGui, string addonName)
 {

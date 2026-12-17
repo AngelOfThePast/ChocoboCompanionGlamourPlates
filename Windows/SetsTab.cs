@@ -1,5 +1,10 @@
 using System;
 using System.Linq;
+using ChocoboCompanionGlamourPlates.Barding;
+using ChocoboCompanionGlamourPlates.Game;
+using ChocoboCompanionGlamourPlates.Settings;
+using ChocoboCompanionGlamourPlates.Windows.Components;
+using ChocoboCompanionGlamourPlates.Windows.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
@@ -7,9 +12,9 @@ using Dalamud.Interface.ManagedFontAtlas;
 using Dalamud.Interface.Utility;
 using Dalamud.Plugin;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Windows;
 
-public sealed class OwnedBardingTab(Configuration configuration, SettingsWindow settingsWindow, BardingCatalog bardingCatalog, GlamourSelection glamourSelection, PieceIcons pieceIcons, IFontHandle nameFont, IDalamudPluginInterface pluginInterface)
+public sealed class SetsTab(Configuration configuration, SettingsWindow settingsWindow, BardingCatalog bardingCatalog, GlamourSelection glamourSelection, PieceIcons pieceIcons, IFontHandle nameFont, IDalamudPluginInterface pluginInterface)
 {
     private const int MaxSearchLength = 40;
     private const float SearchWidth = 200;
@@ -94,7 +99,7 @@ public sealed class OwnedBardingTab(Configuration configuration, SettingsWindow 
 
     private void DrawAddButton(BardingSet barding)
     {
-        var isAlreadyPlate = configuration.Sets.Exists(plate => plate.Name == barding.Name && plate.HasSamePieces(barding));
+        var isAlreadyPlate = configuration.Plates.Exists(plate => plate.Name == barding.Name && plate.HasSamePieces(barding));
         ImGui.BeginDisabled(isAlreadyPlate);
         if (ImGuiComponents.IconButton(FontAwesomeIcon.Plus))
             AddAsPlate(barding);
@@ -107,7 +112,7 @@ public sealed class OwnedBardingTab(Configuration configuration, SettingsWindow 
     {
         var plate = new BardingSet { Number = configuration.FindNextPlateNumber(), Name = barding.Name };
         plate.CopyPiecesFrom(barding);
-        configuration.Sets.Add(plate);
+        configuration.Plates.Add(plate);
         pluginInterface.SavePluginConfig(configuration);
 
         if (glamourSelection.IsCurrent(barding))

@@ -1,6 +1,7 @@
+using ChocoboCompanionGlamourPlates.Barding;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Game;
 
 public static unsafe class Chocobo
 {

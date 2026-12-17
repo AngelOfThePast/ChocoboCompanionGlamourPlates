@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ChocoboCompanionGlamourPlates.Game;
+using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Plugin.Services;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Barding;
 
 public sealed class BardingCatalog(IDataManager dataManager)
 {

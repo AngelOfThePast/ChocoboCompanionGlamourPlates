@@ -1,9 +1,10 @@
 using System;
+using ChocoboCompanionGlamourPlates.Barding;
 using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Game;
 
 public sealed unsafe class BardingList : IDisposable
 {

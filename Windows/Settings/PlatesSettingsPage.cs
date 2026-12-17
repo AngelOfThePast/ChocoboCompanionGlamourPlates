@@ -1,10 +1,13 @@
 using System;
 using System.Linq;
+using ChocoboCompanionGlamourPlates.Barding;
+using ChocoboCompanionGlamourPlates.Settings;
+using ChocoboCompanionGlamourPlates.Windows.Components;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Plugin;
 
-namespace ChocoboCompanionGlamourPlates;
+namespace ChocoboCompanionGlamourPlates.Windows.Settings;
 
 public sealed class PlatesSettingsPage(Configuration configuration, IDalamudPluginInterface pluginInterface)
 {
@@ -24,7 +27,7 @@ public sealed class PlatesSettingsPage(Configuration configuration, IDalamudPlug
         ImGui.Separator();
         ImGui.TextUnformatted("Your plates");
         ImGui.TextDisabled("Changing a number swaps the two plates.");
-        foreach (var plate in configuration.Sets.OrderBy(plate => plate.Number).ToArray())
+        foreach (var plate in configuration.Plates.OrderBy(plate => plate.Number).ToArray())
             DrawPlate(plate);
     }
 

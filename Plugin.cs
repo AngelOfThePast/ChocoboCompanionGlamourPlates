@@ -1,3 +1,9 @@
+using ChocoboCompanionGlamourPlates.Barding;
+using ChocoboCompanionGlamourPlates.Game;
+using ChocoboCompanionGlamourPlates.Settings;
+using ChocoboCompanionGlamourPlates.Windows;
+using ChocoboCompanionGlamourPlates.Windows.Components;
+using ChocoboCompanionGlamourPlates.Windows.Settings;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
@@ -14,7 +20,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly ICommandManager commandManager;
     private readonly WindowSystem windowSystem = new("ChocoboCompanionGlamourPlates");
     private readonly BardingList bardingList;
-    private readonly SetsWindow setsWindow;
+    private readonly MainWindow mainWindow;
     private readonly SettingsWindow settingsWindow;
 
     public Plugin(IDalamudPluginInterface pluginInterface, IGameGui gameGui, IDataManager dataManager, IGameInteropProvider interop, ITextureProvider textureProvider, ICommandManager commandManager)
@@ -28,8 +34,8 @@ public sealed class Plugin : IDalamudPlugin
         var glamourSelection = new GlamourSelection(configuration, bardingCatalog, pluginInterface);
         bardingList = new BardingList(gameGui, interop);
         settingsWindow = new SettingsWindow(configuration, bardingCatalog, pluginInterface);
-        setsWindow = new SetsWindow(companionWindow, bardingList, configuration, settingsWindow, glamourSelection, bardingCatalog, new PieceIcons(bardingCatalog, textureProvider), pluginInterface);
-        windowSystem.AddWindow(setsWindow);
+        mainWindow = new MainWindow(companionWindow, bardingList, configuration, settingsWindow, glamourSelection, bardingCatalog, new PieceIcons(bardingCatalog, textureProvider), pluginInterface);
+        windowSystem.AddWindow(mainWindow);
         windowSystem.AddWindow(settingsWindow);
         windowSystem.AddWindow(new ApplyButton(bardingList, glamourSelection, bardingCatalog));
         pluginInterface.UiBuilder.Draw += windowSystem.Draw;
@@ -45,7 +51,7 @@ public sealed class Plugin : IDalamudPlugin
         pluginInterface.UiBuilder.Draw -= windowSystem.Draw;
         pluginInterface.UiBuilder.OpenConfigUi -= settingsWindow.Toggle;
         windowSystem.RemoveAllWindows();
-        setsWindow.Dispose();
+        mainWindow.Dispose();
         bardingList.Dispose();
     }
 
