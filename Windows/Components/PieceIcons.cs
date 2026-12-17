@@ -20,13 +20,29 @@ public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider t
         }
 
         ImGui.BeginGroup();
-        CenterLabelOverIcon(slot.ToString());
+
+        var labelWidth = ImGui.CalcTextSize(slot.ToString()).X;
+        var emptySpace = MathF.Max(0, GetIconSize() - labelWidth);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(emptySpace / 2));
     }
 
     public void EndPieceWithIcon(Outfit outfit, BardingSlot slot)
     {
         var barding = outfit.PieceFor(slot);
-        DrawIcon(bardingCatalog.IconOf(barding, slot));
+        var icon = bardingCatalog.IconOf(barding, slot);
+        var size = new Vector2(GetIconSize());
+        if (icon != 0)
+        {
+            var texture = textureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty();
+            ImGui.Image(texture.Handle, size);
+        }
+        else
+        {
+            ImGui.Dummy(size);
+            var borderColor = ImGui.GetColorU32(ImGuiCol.Border);
+            ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), borderColor);
+        }
+
         Tooltip.ShowOnHover(bardingCatalog.NameOf(barding));
         ImGui.EndGroup();
     }
@@ -34,31 +50,5 @@ public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider t
     private static float GetIconSize()
     {
         return UnscaledIconSize * ImGuiHelpers.GlobalScale;
-    }
-
-    private static void CenterLabelOverIcon(string label)
-    {
-        var emptySpace = MathF.Max(0, GetIconSize() - ImGui.CalcTextSize(label).X);
-        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(emptySpace / 2));
-    }
-
-    private void DrawIcon(uint icon)
-    {
-        var size = new Vector2(GetIconSize());
-        if (icon == 0)
-        {
-            DrawEmptySlot(size);
-            return;
-        }
-
-        var texture = textureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty();
-        ImGui.Image(texture.Handle, size);
-    }
-
-    private static void DrawEmptySlot(Vector2 size)
-    {
-        ImGui.Dummy(size);
-        var borderColor = ImGui.GetColorU32(ImGuiCol.Border);
-        ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), borderColor);
     }
 }

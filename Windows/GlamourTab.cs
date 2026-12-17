@@ -31,11 +31,26 @@ public abstract class GlamourTab
 
     public void Draw()
     {
-        if (ImGui.BeginTabItem(Title))
+        if (!ImGui.BeginTabItem(Title))
         {
-            DrawContent();
-            ImGui.EndTabItem();
+            return;
         }
+
+        CenteredRows.StartFrame();
+        CenteredRows.StartRow("toolbar");
+        SearchBox.Draw();
+        ImGui.SameLine();
+        DrawToolbarButtons();
+        CenteredRows.EndRow();
+        ImGui.Separator();
+
+        if (scrollArea.Start(CenteredRows.WidestRow))
+        {
+            DrawGlamours();
+        }
+
+        scrollArea.End();
+        ImGui.EndTabItem();
     }
 
     protected abstract IReadOnlyList<Glamour> FindGlamours();
@@ -57,29 +72,6 @@ public abstract class GlamourTab
     protected virtual void DrawPieceLabel(Glamour glamour, BardingSlot slot)
     {
         ImGui.TextUnformatted(slot.ToString());
-    }
-
-    private void DrawContent()
-    {
-        CenteredRows.StartFrame();
-        DrawToolbar();
-        ImGui.Separator();
-
-        if (scrollArea.Start(CenteredRows.WidestRow))
-        {
-            DrawGlamours();
-        }
-
-        scrollArea.End();
-    }
-
-    private void DrawToolbar()
-    {
-        CenteredRows.StartRow("toolbar");
-        SearchBox.Draw();
-        ImGui.SameLine();
-        DrawToolbarButtons();
-        CenteredRows.EndRow();
     }
 
     private void DrawGlamours()
@@ -105,7 +97,28 @@ public abstract class GlamourTab
                 ImGui.Separator();
             }
 
-            DrawGlamour(glamour);
+            ImGui.PushID(glamour.Id.ToString());
+            ImGui.Spacing();
+            ImGui.BeginDisabled(IsGreyedOut(glamour));
+
+            CenteredRows.StartRow("name");
+            DrawName(glamour);
+            CenteredRows.EndRow();
+
+            CenteredRows.StartRow("pieces");
+            foreach (var slot in Enum.GetValues<BardingSlot>())
+            {
+                pieceIcons.StartPiece(slot);
+                DrawPieceLabel(glamour, slot);
+                pieceIcons.EndPieceWithIcon(glamour, slot);
+            }
+
+            CenteredRows.EndRow();
+
+            ImGui.EndDisabled();
+            DrawButtons(glamour);
+            ImGui.Spacing();
+            ImGui.PopID();
         }
     }
 
@@ -113,37 +126,6 @@ public abstract class GlamourTab
     {
         CenteredRows.StartRow("message");
         ImGui.TextDisabled(message);
-        CenteredRows.EndRow();
-    }
-
-    private void DrawGlamour(Glamour glamour)
-    {
-        ImGui.PushID(glamour.Id.ToString());
-        ImGui.Spacing();
-
-        ImGui.BeginDisabled(IsGreyedOut(glamour));
-        CenteredRows.StartRow("name");
-        DrawName(glamour);
-        CenteredRows.EndRow();
-        DrawPieces(glamour);
-        ImGui.EndDisabled();
-
-        DrawButtons(glamour);
-
-        ImGui.Spacing();
-        ImGui.PopID();
-    }
-
-    private void DrawPieces(Glamour glamour)
-    {
-        CenteredRows.StartRow("pieces");
-        foreach (var slot in Enum.GetValues<BardingSlot>())
-        {
-            pieceIcons.StartPiece(slot);
-            DrawPieceLabel(glamour, slot);
-            pieceIcons.EndPieceWithIcon(glamour, slot);
-        }
-
         CenteredRows.EndRow();
     }
 }

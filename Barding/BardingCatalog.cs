@@ -16,10 +16,25 @@ public sealed class BardingCatalog
     public BardingCatalog(IDataManager dataManager)
     {
         bardings = dataManager.GetExcelSheet<BuddyEquip>();
-        FullSets = FindFullSets();
+        foreach (var row in bardings.OrderBy(row => row.Order))
+        {
+            var isRealBarding = row.RowId != Chocobo.NoBarding && row.RowId <= byte.MaxValue && !row.Name.IsEmpty;
+            if (!isRealBarding)
+            {
+                continue;
+            }
+
+            var barding = (byte)row.RowId;
+            FullSets.Add(new BardingSet(barding, NameOf(barding))
+            {
+                Head = PieceOrNone(barding, BardingSlot.Head),
+                Body = PieceOrNone(barding, BardingSlot.Body),
+                Legs = PieceOrNone(barding, BardingSlot.Legs),
+            });
+        }
     }
 
-    public List<BardingSet> FullSets { get; }
+    public List<BardingSet> FullSets { get; } = [];
 
     public IEnumerable<BardingSet> GetFullSets(SetSortOrder sortOrder)
     {
@@ -98,35 +113,6 @@ public sealed class BardingCatalog
         }
 
         return $"{NameOf(barding)} is only for this Grand Company: {grandCompany.Value.Name.ExtractText()}";
-    }
-
-    private List<BardingSet> FindFullSets()
-    {
-        var sets = new List<BardingSet>();
-        foreach (var row in bardings.OrderBy(row => row.Order))
-        {
-            if (IsRealBarding(row))
-            {
-                sets.Add(CreateFullSet((byte)row.RowId));
-            }
-        }
-
-        return sets;
-    }
-
-    private static bool IsRealBarding(BuddyEquip row)
-    {
-        return row.RowId != Chocobo.NoBarding && row.RowId <= byte.MaxValue && !row.Name.IsEmpty;
-    }
-
-    private BardingSet CreateFullSet(byte barding)
-    {
-        return new BardingSet(barding, NameOf(barding))
-        {
-            Head = PieceOrNone(barding, BardingSlot.Head),
-            Body = PieceOrNone(barding, BardingSlot.Body),
-            Legs = PieceOrNone(barding, BardingSlot.Legs),
-        };
     }
 
     private byte PieceOrNone(byte barding, BardingSlot slot)

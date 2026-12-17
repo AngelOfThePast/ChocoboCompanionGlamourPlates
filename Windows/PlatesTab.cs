@@ -44,7 +44,13 @@ public sealed class PlatesTab : GlamourTab
             glamours.Add(current);
         }
 
-        foreach (var plate in SortPlates())
+        var plates = configuration.Plates.OrderBy(plate => plate.Number);
+        if (configuration.PlateSortOrder == PlateSortOrder.Alphabetical)
+        {
+            plates = configuration.Plates.OrderBy(plate => plate.Name, StringComparer.CurrentCultureIgnoreCase);
+        }
+
+        foreach (var plate in plates)
         {
             if (!glamourSelection.IsCurrent(plate))
             {
@@ -90,54 +96,47 @@ public sealed class PlatesTab : GlamourTab
             return;
         }
 
-        var isWorn = glamour.PieceFor(slot) == Chocobo.ReadWornBarding().PieceFor(slot);
-        if (isWorn)
+        var piece = glamour.PieceFor(slot);
+        if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
         {
             ImGui.TextColored(ImGuiColors.HealerGreen, slot.ToString());
             return;
         }
 
         ImGui.TextColored(ImGuiColors.DalamudRed, slot.ToString());
-        Tooltip.ShowOnHover(DescribeMissingPiece(glamour, slot));
+        var reasonNotWearable = bardingCatalog.FindReasonNotWearable(piece);
+        if (reasonNotWearable != null)
+        {
+            Tooltip.ShowOnHover(reasonNotWearable);
+        }
+        else
+        {
+            Tooltip.ShowOnHover($"Open the {slot} list and click {ApplyButton.Label}");
+        }
     }
 
     protected override void DrawButtons(Glamour glamour)
     {
         // A chosen set is shown here too, but only saved plates can be edited.
-        if (glamour is GlamourPlate plate)
+        if (glamour is not GlamourPlate plate)
         {
-            DrawPlateButtons(plate);
-        }
-    }
-
-    private IEnumerable<GlamourPlate> SortPlates()
-    {
-        if (configuration.PlateSortOrder == PlateSortOrder.Alphabetical)
-        {
-            return configuration.Plates.OrderBy(plate => plate.Name, StringComparer.CurrentCultureIgnoreCase);
+            return;
         }
 
-        return configuration.Plates.OrderBy(plate => plate.Number);
-    }
-
-    private string DescribeMissingPiece(Glamour glamour, BardingSlot slot)
-    {
-        var reasonNotWearable = bardingCatalog.FindReasonNotWearable(glamour.PieceFor(slot));
-        if (reasonNotWearable != null)
-        {
-            return reasonNotWearable;
-        }
-
-        return $"Open the {slot} list and click {ApplyButton.Label}";
-    }
-
-    private void DrawPlateButtons(GlamourPlate plate)
-    {
         CenteredRows.StartRow("buttons");
         plateEditor.DrawRenameButton(plate);
 
         ImGui.SameLine();
-        DrawUpdateButton(plate);
+        var worn = Chocobo.ReadWornBarding();
+        if (plate.HasSamePieces(worn))
+        {
+            Buttons.DrawDisabledIcon(FontAwesomeIcon.SyncAlt, "Matches what your chocobo is wearing");
+        }
+        else if (Buttons.DrawIcon(FontAwesomeIcon.SyncAlt, "Update this plate to what your chocobo is wearing"))
+        {
+            plate.CopyPiecesFrom(worn);
+            configuration.Save();
+        }
 
         ImGui.SameLine();
         plateEditor.DrawDeleteButton(plate);
@@ -145,32 +144,12 @@ public sealed class PlatesTab : GlamourTab
         if (!glamourSelection.IsCurrent(plate))
         {
             ImGui.SameLine();
-            DrawSelectButton(plate);
+            if (Buttons.DrawText(SelectLabel, "Use this plate in the barding lists"))
+            {
+                glamourSelection.Select(plate);
+            }
         }
 
         CenteredRows.EndRow();
-    }
-
-    private void DrawUpdateButton(GlamourPlate plate)
-    {
-        var worn = Chocobo.ReadWornBarding();
-        if (plate.HasSamePieces(worn))
-        {
-            Buttons.DrawDisabledIcon(FontAwesomeIcon.SyncAlt, "Matches what your chocobo is wearing");
-            return;
-        }
-
-        if (Buttons.DrawIcon(FontAwesomeIcon.SyncAlt, "Update this plate to what your chocobo is wearing"))
-        {
-            configuration.UpdatePlate(plate, worn);
-        }
-    }
-
-    private void DrawSelectButton(GlamourPlate plate)
-    {
-        if (Buttons.DrawText(SelectLabel, "Use this plate in the barding lists"))
-        {
-            glamourSelection.Select(plate);
-        }
     }
 }

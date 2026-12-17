@@ -22,6 +22,11 @@ public sealed class PlateEditor(Configuration configuration)
 
     public void DrawNameInput()
     {
+        if (renamingPlate == null)
+        {
+            return;
+        }
+
         if (shouldFocusNameInput)
         {
             ImGui.SetKeyboardFocusHere();
@@ -30,17 +35,28 @@ public sealed class PlateEditor(Configuration configuration)
 
         ImGui.SetNextItemWidth(NameInputWidth * ImGuiHelpers.GlobalScale);
         ImGui.InputText("##rename", ref renameText, MaxNameLength);
-        if (ImGui.IsItemDeactivated())
+        if (!ImGui.IsItemDeactivated())
         {
-            FinishRenaming();
+            return;
         }
+
+        var newName = renameText.Trim();
+        if (newName.Length > 0)
+        {
+            renamingPlate.Name = newName;
+            configuration.Save();
+        }
+
+        renamingPlate = null;
     }
 
     public void DrawRenameButton(GlamourPlate plate)
     {
         if (Buttons.DrawIcon(FontAwesomeIcon.PencilAlt, "Rename this plate"))
         {
-            StartRenaming(plate);
+            renamingPlate = plate;
+            renameText = plate.Name;
+            shouldFocusNameInput = true;
         }
     }
 
@@ -51,25 +67,5 @@ public sealed class PlateEditor(Configuration configuration)
         {
             configuration.RemovePlate(plate);
         }
-    }
-
-    private void StartRenaming(GlamourPlate plate)
-    {
-        renamingPlate = plate;
-        renameText = plate.Name;
-        shouldFocusNameInput = true;
-    }
-
-    private void FinishRenaming()
-    {
-        var plate = renamingPlate;
-        renamingPlate = null;
-        var newName = renameText.Trim();
-        if (plate == null || newName.Length == 0 || newName == plate.Name)
-        {
-            return;
-        }
-
-        configuration.RenamePlate(plate, newName);
     }
 }

@@ -14,25 +14,14 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
 
     public override void Draw()
     {
-        DrawSortOptions();
-        ImGui.Separator();
-        DrawHideDisabledSets();
-        ImGui.Separator();
-        DrawHideSpecificSets();
-    }
-
-    private void DrawSortOptions()
-    {
         var chosenSortOrder = SortOptions.Draw("Sort sets", configuration.SetSortOrder);
         if (chosenSortOrder != configuration.SetSortOrder)
         {
             configuration.SetSortOrder = chosenSortOrder;
             configuration.Save();
         }
-    }
 
-    private void DrawHideDisabledSets()
-    {
+        ImGui.Separator();
         var hideDisabledSets = configuration.HideDisabledSets;
         if (ImGui.Checkbox("Hide disabled sets", ref hideDisabledSets))
         {
@@ -41,47 +30,38 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
         }
 
         Tooltip.ShowOnHover("Hides the greyed out sets that belong to another Grand Company");
-    }
 
-    private void DrawHideSpecificSets()
-    {
+        ImGui.Separator();
         ImGui.TextUnformatted("Hide specific sets");
         searchBox.DrawFullWidth();
-
         if (ImGui.BeginChild("sets"))
         {
-            DrawSetCheckboxes();
+            foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder))
+            {
+                if (!Chocobo.OwnsAllPieces(set) || !searchBox.Matches(set))
+                {
+                    continue;
+                }
+
+                var isHidden = configuration.HiddenSetIds.Contains(set.Id);
+                if (!ImGui.Checkbox($"{set.Name}##{set.Id}", ref isHidden))
+                {
+                    continue;
+                }
+
+                if (isHidden)
+                {
+                    configuration.HiddenSetIds.Add(set.Id);
+                }
+                else
+                {
+                    configuration.HiddenSetIds.Remove(set.Id);
+                }
+
+                configuration.Save();
+            }
         }
 
         ImGui.EndChild();
-    }
-
-    private void DrawSetCheckboxes()
-    {
-        foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder))
-        {
-            if (Chocobo.OwnsAllPieces(set) && searchBox.Matches(set))
-            {
-                DrawSetCheckbox(set);
-            }
-        }
-    }
-
-    private void DrawSetCheckbox(BardingSet set)
-    {
-        var isHidden = configuration.HiddenSetIds.Contains(set.Id);
-        if (!ImGui.Checkbox($"{set.Name}##{set.Id}", ref isHidden))
-        {
-            return;
-        }
-
-        if (isHidden)
-        {
-            configuration.HideSet(set);
-        }
-        else
-        {
-            configuration.ShowSet(set);
-        }
     }
 }

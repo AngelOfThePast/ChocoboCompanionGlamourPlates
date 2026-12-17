@@ -35,7 +35,8 @@ public sealed class SetsTab : GlamourTab
         var sets = new List<Glamour>();
         foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder))
         {
-            if (Chocobo.OwnsAllPieces(set) && !IsHidden(set))
+            var isHidden = configuration.HiddenSetIds.Contains(set.Id) || (configuration.HideDisabledSets && IsGreyedOut(set));
+            if (Chocobo.OwnsAllPieces(set) && !isHidden)
             {
                 sets.Add(set);
             }
@@ -60,68 +61,36 @@ public sealed class SetsTab : GlamourTab
     protected override void DrawButtons(Glamour glamour)
     {
         CenteredRows.StartRow("buttons");
-        DrawSelectButton(glamour);
-        ImGui.SameLine();
-        DrawAddButton(glamour);
-        CenteredRows.EndRow();
-    }
 
-    private bool IsHidden(BardingSet set)
-    {
-        if (configuration.HiddenSetIds.Contains(set.Id))
-        {
-            return true;
-        }
-
-        return configuration.HideDisabledSets && IsGreyedOut(set);
-    }
-
-    private void DrawSelectButton(Glamour set)
-    {
-        if (glamourSelection.IsCurrent(set))
+        var reasonNotWearable = bardingCatalog.FindReasonNotWearable(glamour);
+        if (glamourSelection.IsCurrent(glamour))
         {
             Buttons.DrawDisabledText(SelectLabel, "Already chosen, at the top of Glamour Plates");
-            return;
         }
-
-        var reasonNotWearable = bardingCatalog.FindReasonNotWearable(set);
-        if (reasonNotWearable != null)
+        else if (reasonNotWearable != null)
         {
             Buttons.DrawDisabledText(SelectLabel, reasonNotWearable);
-            return;
         }
-
-        if (Buttons.DrawText(SelectLabel, "Use this set and show it at the top of Glamour Plates"))
+        else if (Buttons.DrawText(SelectLabel, "Use this set and show it at the top of Glamour Plates"))
         {
-            glamourSelection.Select(set);
+            glamourSelection.Select(glamour);
         }
-    }
 
-    private void DrawAddButton(Glamour set)
-    {
-        if (IsAlreadyPlate(set))
+        ImGui.SameLine();
+        var isAlreadyPlate = configuration.Plates.Exists(plate => plate.Name == glamour.Name && plate.HasSamePieces(glamour));
+        if (isAlreadyPlate)
         {
             Buttons.DrawDisabledIcon(FontAwesomeIcon.Plus, "Already in your glamour plates");
-            return;
         }
-
-        if (Buttons.DrawIcon(FontAwesomeIcon.Plus, "Add this set to your glamour plates"))
+        else if (Buttons.DrawIcon(FontAwesomeIcon.Plus, "Add this set to your glamour plates"))
         {
-            AddAsPlate(set);
+            var newPlate = configuration.AddPlate(glamour, glamour.Name);
+            if (glamourSelection.IsCurrent(glamour))
+            {
+                glamourSelection.Select(newPlate);
+            }
         }
-    }
 
-    private bool IsAlreadyPlate(Glamour set)
-    {
-        return configuration.Plates.Exists(plate => plate.Name == set.Name && plate.HasSamePieces(set));
-    }
-
-    private void AddAsPlate(Glamour set)
-    {
-        var plate = configuration.AddPlate(set, set.Name);
-        if (glamourSelection.IsCurrent(set))
-        {
-            glamourSelection.Select(plate);
-        }
+        CenteredRows.EndRow();
     }
 }

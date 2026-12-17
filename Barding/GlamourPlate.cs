@@ -4,8 +4,6 @@ namespace ChocoboCompanionGlamourPlates.Barding;
 
 public sealed class GlamourPlate : Glamour
 {
-    private const string DefaultNameStart = "Chocobo Glamour Plate ";
-
     public GlamourPlate()
     {
         Id = Guid.NewGuid();
@@ -15,26 +13,16 @@ public sealed class GlamourPlate : Glamour
 
     public static string DefaultNameFor(int number)
     {
-        return DefaultNameStart + number;
+        return $"Chocobo Glamour Plate {number}";
     }
 
     public void ChangeNumber(int number)
     {
+        var hasDefaultName = Name == DefaultNameFor(Number);
         Number = number;
-        if (HasDefaultName())
+        if (hasDefaultName)
         {
             Name = DefaultNameFor(number);
         }
-    }
-
-    private bool HasDefaultName()
-    {
-        if (!Name.StartsWith(DefaultNameStart))
-        {
-            return false;
-        }
-
-        var restOfName = Name.Substring(DefaultNameStart.Length);
-        return int.TryParse(restOfName, out _);
     }
 }

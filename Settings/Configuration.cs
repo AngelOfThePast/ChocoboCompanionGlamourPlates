@@ -61,18 +61,6 @@ public sealed class Configuration : IPluginConfiguration
         Save();
     }
 
-    public void RenamePlate(GlamourPlate plate, string name)
-    {
-        plate.Name = name;
-        Save();
-    }
-
-    public void UpdatePlate(GlamourPlate plate, Outfit pieces)
-    {
-        plate.CopyPiecesFrom(pieces);
-        Save();
-    }
-
     public void SwapPlateNumber(GlamourPlate plate, int newNumber)
     {
         var highestNumber = Plates.Count;
@@ -86,18 +74,6 @@ public sealed class Configuration : IPluginConfiguration
         var oldNumber = plate.Number;
         plate.ChangeNumber(allowedNumber);
         plateToSwapWith.ChangeNumber(oldNumber);
-        Save();
-    }
-
-    public void HideSet(BardingSet set)
-    {
-        HiddenSetIds.Add(set.Id);
-        Save();
-    }
-
-    public void ShowSet(BardingSet set)
-    {
-        HiddenSetIds.Remove(set.Id);
         Save();
     }
 
