@@ -47,19 +47,20 @@ public sealed class PlatesTab : GlamourTab
     protected override IReadOnlyList<Glamour> FindGlamours()
     {
         var glamours = new List<Glamour>();
-        var current = this.GlamourSelection.FindCurrent();
-        if (current != null)
+        if (this.GlamourSelection.TryFindCurrent(out var current))
         {
             glamours.Add(current);
         }
 
-        var plates = this.Configuration.Plates.OrderBy(p => p.Number);
+        var otherPlates = this.Configuration.Plates.Where(p => !this.GlamourSelection.IsCurrent(p));
         if (this.Configuration.PlateSortOrder == PlateSortOrder.Alphabetical)
         {
-            plates = this.Configuration.Plates.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase);
+            glamours.AddRange(otherPlates.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase));
         }
-
-        glamours.AddRange(plates.Where(p => !this.GlamourSelection.IsCurrent(p)));
+        else
+        {
+            glamours.AddRange(otherPlates.OrderBy(p => p.Number));
+        }
         return glamours;
     }
 
@@ -106,8 +107,7 @@ public sealed class PlatesTab : GlamourTab
         }
 
         ImGui.TextColored(ImGuiColors.DalamudRed, slot.ToString());
-        var reasonNotWearable = this.BardingCatalog.FindReasonNotWearable(piece);
-        if (reasonNotWearable != null)
+        if (this.BardingCatalog.TryFindReasonNotWearable(piece, out var reasonNotWearable))
         {
             Tooltip.ShowOnHover(reasonNotWearable);
         }
@@ -120,7 +120,7 @@ public sealed class PlatesTab : GlamourTab
     protected override void DrawButtons(Glamour glamour)
     {
         // A chosen set is shown here too, but only saved plates can be edited.
-        if (glamour is not GlamourPlate plate)
+        if (!this.Configuration.TryFindPlate(glamour.Id, out var plate))
         {
             return;
         }

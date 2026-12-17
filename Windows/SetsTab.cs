@@ -42,9 +42,8 @@ public sealed class SetsTab : GlamourTab
 
     protected override IReadOnlyList<Glamour> FindGlamours()
     {
-        return this.BardingCatalog.GetFullSets(this.Configuration.SetSortOrder)
-                                  .Where(s => Chocobo.OwnsAllPieces(s) &&
-                                              !this.Configuration.HiddenSetIds.Contains(s.Id) &&
+        return this.BardingCatalog.GetOwnedSets(this.Configuration.SetSortOrder)
+                                  .Where(s => !this.Configuration.HiddenSetIds.Contains(s.Id) &&
                                               (!this.Configuration.HideDisabledSets ||
                                                !this.IsGreyedOut(s)))
                                   .ToList<Glamour>();
@@ -60,19 +59,18 @@ public sealed class SetsTab : GlamourTab
 
     protected override bool IsGreyedOut(Glamour glamour)
     {
-        return this.BardingCatalog.FindReasonNotWearable(glamour) != null;
+        return this.BardingCatalog.TryFindReasonNotWearable(glamour, out _);
     }
 
     protected override void DrawButtons(Glamour glamour)
     {
         this.CenteredRows.StartRow("buttons");
 
-        var reasonNotWearable = this.BardingCatalog.FindReasonNotWearable(glamour);
         if (this.GlamourSelection.IsCurrent(glamour))
         {
             Buttons.DrawDisabledText(SelectLabel, "Already chosen, at the top of Glamour Plates");
         }
-        else if (reasonNotWearable != null)
+        else if (this.BardingCatalog.TryFindReasonNotWearable(glamour, out var reasonNotWearable))
         {
             Buttons.DrawDisabledText(SelectLabel, reasonNotWearable);
         }

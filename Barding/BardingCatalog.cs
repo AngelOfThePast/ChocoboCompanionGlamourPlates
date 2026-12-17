@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Dalamud.Plugin.Services;
 using Lumina.Excel;
@@ -31,24 +32,24 @@ public sealed class BardingCatalog
                                                          !b.Name.IsEmpty)
                                              .OrderBy(b => b.Order))
         {
-            var id = (byte)barding.RowId;
-            var set = new BardingSet(id, barding.Name.ExtractText());
+            var bardingId = (byte)barding.RowId;
+            var bardingSet = new BardingSet(bardingId, barding.Name.ExtractText());
             if (barding.IconHead != 0)
             {
-                set.Head = id;
+                bardingSet.Head = bardingId;
             }
 
             if (barding.IconBody != 0)
             {
-                set.Body = id;
+                bardingSet.Body = bardingId;
             }
 
             if (barding.IconLegs != 0)
             {
-                set.Legs = id;
+                bardingSet.Legs = bardingId;
             }
 
-            this.FullSets.Add(set);
+            this.FullSets.Add(bardingSet);
         }
     }
 
@@ -56,14 +57,15 @@ public sealed class BardingCatalog
 
     #region Methods
 
-    public IEnumerable<BardingSet> GetFullSets(SetSortOrder sort_order)
+    public IEnumerable<BardingSet> GetOwnedSets(SetSortOrder sort_order)
     {
+        var ownedSets = this.FullSets.Where(s => Chocobo.OwnsAllPieces(s));
         if (sort_order == SetSortOrder.Alphabetical)
         {
-            return this.FullSets.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase);
+            return ownedSets.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase);
         }
 
-        return this.FullSets;
+        return ownedSets;
     }
 
     public string NameOf(byte barding_id)
@@ -97,40 +99,43 @@ public sealed class BardingCatalog
         }
     }
 
-    public string? FindReasonNotWearable(Outfit outfit)
+    public bool TryFindReasonNotWearable(Outfit outfit, [NotNullWhen(true)] out string? reason)
     {
         foreach (var slot in Enum.GetValues<BardingSlot>())
         {
-            var reason = this.FindReasonNotWearable(outfit.PieceFor(slot));
-            if (reason != null)
+            if (this.TryFindReasonNotWearable(outfit.PieceFor(slot), out reason))
             {
-                return reason;
+                return true;
             }
         }
 
-        return null;
+        reason = null;
+        return false;
     }
 
-    public string? FindReasonNotWearable(byte barding_id)
+    public bool TryFindReasonNotWearable(byte barding_id, [NotNullWhen(true)] out string? reason)
     {
+        reason = null;
         if (!Chocobo.Owns(barding_id))
         {
-            return $"This character doesn't own {this.NameOf(barding_id)}";
+            reason = $"This character doesn't own {this.NameOf(barding_id)}";
+            return true;
         }
 
         if (!this.Bardings.TryGetRow(barding_id, out var barding))
         {
-            return null;
+            return false;
         }
 
         var grandCompany = barding.GrandCompany;
         if (grandCompany.RowId == 0 ||
             Chocobo.IsInGrandCompany(grandCompany.RowId))
         {
-            return null;
+            return false;
         }
 
-        return $"{this.NameOf(barding_id)} is only for this Grand Company: {grandCompany.Value.Name.ExtractText()}";
+        reason = $"{this.NameOf(barding_id)} is only for this Grand Company: {grandCompany.Value.Name.ExtractText()}";
+        return true;
     }
 
     #endregion

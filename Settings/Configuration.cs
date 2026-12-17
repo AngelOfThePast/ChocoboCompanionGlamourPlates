@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Dalamud.Configuration;
 using Dalamud.Plugin;
@@ -30,10 +31,7 @@ public sealed class Configuration : IPluginConfiguration
 
     public static Configuration Load(IDalamudPluginInterface plugin_interface)
     {
-        if (plugin_interface.GetPluginConfig() is not Configuration configuration)
-        {
-            configuration = new Configuration();
-        }
+        var configuration = (Configuration?)plugin_interface.GetPluginConfig() ?? new Configuration();
 
         configuration.PluginInterface = plugin_interface;
         configuration.CloseNumberGaps();
@@ -52,9 +50,7 @@ public sealed class Configuration : IPluginConfiguration
 
     public GlamourPlate AddPlate(Outfit pieces, string name)
     {
-        var plate = new GlamourPlate();
-        plate.Number = this.FindNextPlateNumber();
-        plate.Name = name;
+        var plate = new GlamourPlate { Number = this.FindNextPlateNumber(), Name = name };
         plate.CopyPiecesFrom(pieces);
         this.Plates.Add(plate);
         this.Save();
@@ -71,8 +67,7 @@ public sealed class Configuration : IPluginConfiguration
     public void SwapPlateNumber(GlamourPlate plate, int new_number)
     {
         var allowedNumber = Math.Clamp(new_number, 1, this.Plates.Count);
-        var plateToSwapWith = this.Plates.Find(p => p.Number == allowedNumber);
-        if (plateToSwapWith == null)
+        if (!this.TryFindPlateNumbered(allowedNumber, out var plateToSwapWith))
         {
             return;
         }
@@ -81,6 +76,18 @@ public sealed class Configuration : IPluginConfiguration
         plate.ChangeNumber(allowedNumber);
         plateToSwapWith.ChangeNumber(oldNumber);
         this.Save();
+    }
+
+    public bool TryFindPlate(Guid id, [NotNullWhen(true)] out GlamourPlate? plate)
+    {
+        plate = this.Plates.Find(p => p.Id == id);
+        return plate != null;
+    }
+
+    private bool TryFindPlateNumbered(int number, [NotNullWhen(true)] out GlamourPlate? plate)
+    {
+        plate = this.Plates.Find(p => p.Number == number);
+        return plate != null;
     }
 
     private int FindNextPlateNumber()

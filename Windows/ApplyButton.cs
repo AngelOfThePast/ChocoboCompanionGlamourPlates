@@ -53,14 +53,13 @@ public sealed class ApplyButton : Window
 
     public override void Draw()
     {
-        var glamour = this.GlamourSelection.FindCurrent();
-        if (glamour == null)
+        if (!this.GlamourSelection.TryFindCurrent(out var glamour))
         {
             this.DrawDisabledButton("Choose a plate or set with Apply Glamour in the Companion window first");
             return;
         }
 
-        if (this.BardingList.OpenSlot is not BardingSlot slot)
+        if (!this.BardingList.TryGetOpenSlot(out var slot))
         {
             this.DrawDisabledButton("Close this list and open it again");
             return;
@@ -73,8 +72,7 @@ public sealed class ApplyButton : Window
             return;
         }
 
-        var reasonNotWearable = this.BardingCatalog.FindReasonNotWearable(piece);
-        if (reasonNotWearable != null)
+        if (this.BardingCatalog.TryFindReasonNotWearable(piece, out var reasonNotWearable))
         {
             this.DrawDisabledButton(reasonNotWearable);
             return;

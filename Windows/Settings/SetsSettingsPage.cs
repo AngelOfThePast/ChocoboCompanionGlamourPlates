@@ -43,20 +43,19 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
         this.SearchBox.DrawFullWidth();
         if (ImGui.BeginChild("sets"))
         {
-            foreach (var set in barding_catalog.GetFullSets(configuration.SetSortOrder)
-                                               .Where(s => Chocobo.OwnsAllPieces(s) &&
-                                                           this.SearchBox.Matches(s)))
+            foreach (var bardingSet in barding_catalog.GetOwnedSets(configuration.SetSortOrder)
+                                                      .Where(s => this.SearchBox.Matches(s)))
             {
-                var isHidden = configuration.HiddenSetIds.Contains(set.Id);
-                if (ImGui.Checkbox($"{set.Name}##{set.Id}", ref isHidden))
+                var isHidden = configuration.HiddenSetIds.Contains(bardingSet.Id);
+                if (ImGui.Checkbox($"{bardingSet.Name}##{bardingSet.Id}", ref isHidden))
                 {
                     if (isHidden)
                     {
-                        configuration.HiddenSetIds.Add(set.Id);
+                        configuration.HiddenSetIds.Add(bardingSet.Id);
                     }
                     else
                     {
-                        configuration.HiddenSetIds.Remove(set.Id);
+                        configuration.HiddenSetIds.Remove(bardingSet.Id);
                     }
 
                     configuration.Save();

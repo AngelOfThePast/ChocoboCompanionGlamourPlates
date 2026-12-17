@@ -22,7 +22,7 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     #region Properties
 
-    public BardingSlot? OpenSlot { get; private set; }
+    private BardingSlot? OpenSlot { get; set; }
 
     #endregion
 
@@ -63,6 +63,12 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
         }
     }
 
+    public bool TryGetOpenSlot(out BardingSlot slot)
+    {
+        slot = this.OpenSlot.GetValueOrDefault();
+        return this.OpenSlot.HasValue;
+    }
+
     private void Pick(BardingSlot slot, byte barding)
     {
         if (!this.IsOpen)
@@ -79,8 +85,9 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     private void OnCompanionWindowEvent(AgentEvent type, AgentArgs args)
     {
-        if (args is not AgentReceiveEventArgs received ||
-            received.ValueCount < OpenListValueCount)
+        // Only receive events are listened to, so the arguments always hold received values.
+        var received = (AgentReceiveEventArgs)args;
+        if (received.ValueCount < OpenListValueCount)
         {
             return;
         }
