@@ -11,7 +11,7 @@ public sealed class LargeText : IDisposable
 
     private const float FontSize = 24;
 
-    private readonly IFontHandle font;
+    private readonly IFontHandle Font;
 
     #endregion
 
@@ -19,7 +19,7 @@ public sealed class LargeText : IDisposable
 
     public LargeText(IDalamudPluginInterface plugin_interface)
     {
-        this.font = plugin_interface.UiBuilder.FontAtlas.NewDelegateFontHandle(BuildFont);
+        this.Font = plugin_interface.UiBuilder.FontAtlas.NewDelegateFontHandle(BuildFont);
     }
 
     #endregion
@@ -28,12 +28,12 @@ public sealed class LargeText : IDisposable
 
     public void Dispose()
     {
-        this.font.Dispose();
+        this.Font.Dispose();
     }
 
     public void Draw(string text)
     {
-        using (this.font.Push())
+        using (this.Font.Push())
         {
             ImGui.TextUnformatted(text);
         }

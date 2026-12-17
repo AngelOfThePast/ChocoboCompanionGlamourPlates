@@ -10,7 +10,7 @@ public sealed class Configuration : IPluginConfiguration
 {
     #region Fields
 
-    private IDalamudPluginInterface? pluginInterface;
+    private IDalamudPluginInterface? PluginInterface;
 
     #endregion
 
@@ -35,14 +35,14 @@ public sealed class Configuration : IPluginConfiguration
             configuration = new Configuration();
         }
 
-        configuration.pluginInterface = plugin_interface;
+        configuration.PluginInterface = plugin_interface;
         configuration.CloseNumberGaps();
         return configuration;
     }
 
     public void Save()
     {
-        this.pluginInterface?.SavePluginConfig(this);
+        this.PluginInterface?.SavePluginConfig(this);
     }
 
     public GlamourPlate AddPlate(Outfit pieces)

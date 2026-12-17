@@ -11,8 +11,8 @@ public sealed class ScrollArea
 
     private const float UnscaledMaxHeight = 520;
 
-    private float contentHeight = UnscaledMaxHeight;
-    private bool isVisible;
+    private float ContentHeight = UnscaledMaxHeight;
+    private bool IsVisible;
 
     #endregion
 
@@ -22,20 +22,20 @@ public sealed class ScrollArea
     {
         var maxHeight = UnscaledMaxHeight * ImGuiHelpers.GlobalScale;
         var width = content_width;
-        if (this.contentHeight > maxHeight)
+        if (this.ContentHeight > maxHeight)
         {
             width += ImGui.GetStyle().ScrollbarSize;
         }
 
-        this.isVisible = ImGui.BeginChild("list", new Vector2(MathF.Max(1, width), MathF.Max(1, MathF.Min(this.contentHeight, maxHeight))));
-        return this.isVisible;
+        this.IsVisible = ImGui.BeginChild("list", new Vector2(MathF.Max(1, width), MathF.Max(1, MathF.Min(this.ContentHeight, maxHeight))));
+        return this.IsVisible;
     }
 
     public void End()
     {
-        if (this.isVisible)
+        if (this.IsVisible)
         {
-            this.contentHeight = ImGui.GetCursorPosY();
+            this.ContentHeight = ImGui.GetCursorPosY();
         }
 
         ImGui.EndChild();

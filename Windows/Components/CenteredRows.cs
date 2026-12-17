@@ -9,9 +9,9 @@ public sealed class CenteredRows
 {
     #region Fields
 
-    private readonly Dictionary<uint, float> rowWidths = new();
-    private uint currentRow;
-    private float widestRowSoFar;
+    private readonly Dictionary<uint, float> RowWidths = new();
+    private uint CurrentRow;
+    private float WidestRowSoFar;
 
     #endregion
 
@@ -25,14 +25,14 @@ public sealed class CenteredRows
 
     public void StartFrame()
     {
-        this.WidestRow = this.widestRowSoFar;
-        this.widestRowSoFar = 0;
+        this.WidestRow = this.WidestRowSoFar;
+        this.WidestRowSoFar = 0;
     }
 
     public void StartRow(string id)
     {
-        this.currentRow = ImGui.GetID(id);
-        var rowWidth = this.rowWidths.GetValueOrDefault(this.currentRow, this.WidestRow);
+        this.CurrentRow = ImGui.GetID(id);
+        var rowWidth = this.RowWidths.GetValueOrDefault(this.CurrentRow, this.WidestRow);
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(MathF.Max(0, this.WidestRow - rowWidth) / 2));
         ImGui.BeginGroup();
     }
@@ -41,8 +41,8 @@ public sealed class CenteredRows
     {
         ImGui.EndGroup();
         var rowWidth = ImGui.GetItemRectSize().X;
-        this.rowWidths[this.currentRow] = rowWidth;
-        this.widestRowSoFar = MathF.Max(this.widestRowSoFar, rowWidth);
+        this.RowWidths[this.CurrentRow] = rowWidth;
+        this.WidestRowSoFar = MathF.Max(this.WidestRowSoFar, rowWidth);
     }
 
     #endregion

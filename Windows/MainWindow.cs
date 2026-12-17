@@ -7,11 +7,11 @@ public sealed class MainWindow : Window
 {
     #region Fields
 
-    private readonly GameWindow companionWindow;
-    private readonly BardingList bardingList;
-    private readonly Configuration configuration;
-    private readonly GlamourTab platesTab;
-    private readonly GlamourTab setsTab;
+    private readonly GameWindow CompanionWindow;
+    private readonly BardingList BardingList;
+    private readonly Configuration Configuration;
+    private readonly GlamourTab PlatesTab;
+    private readonly GlamourTab SetsTab;
 
     #endregion
 
@@ -19,11 +19,11 @@ public sealed class MainWindow : Window
 
     public MainWindow(GameWindow companion_window, BardingList barding_list, Configuration configuration, GlamourTab plates_tab, GlamourTab sets_tab) : base("Companion Glamour Plates", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse)
     {
-        this.companionWindow = companion_window;
-        this.bardingList = barding_list;
-        this.configuration = configuration;
-        this.platesTab = plates_tab;
-        this.setsTab = sets_tab;
+        this.CompanionWindow = companion_window;
+        this.BardingList = barding_list;
+        this.Configuration = configuration;
+        this.PlatesTab = plates_tab;
+        this.SetsTab = sets_tab;
         this.IsOpen = true;
         this.ShowCloseButton = false;
         this.RespectCloseHotkey = false;
@@ -36,25 +36,25 @@ public sealed class MainWindow : Window
 
     public override bool DrawConditions()
     {
-        return this.companionWindow.IsOpen &&
-               !this.bardingList.IsOpen;
+        return this.CompanionWindow.IsOpen &&
+               !this.BardingList.IsOpen;
     }
 
     public override void PreDraw()
     {
-        ImGui.SetNextWindowPos(this.companionWindow.TopRight);
+        ImGui.SetNextWindowPos(this.CompanionWindow.TopRight);
     }
 
     // ImGui keeps the tab order a tab bar started with, so each order gets its own tab bar.
     public override void Draw()
     {
-        if (this.configuration.Plates.Count > 0)
+        if (this.Configuration.Plates.Count > 0)
         {
-            DrawTabs("platesFirst", this.platesTab, this.setsTab);
+            DrawTabs("platesFirst", this.PlatesTab, this.SetsTab);
         }
         else
         {
-            DrawTabs("setsFirst", this.setsTab, this.platesTab);
+            DrawTabs("setsFirst", this.SetsTab, this.PlatesTab);
         }
     }
 

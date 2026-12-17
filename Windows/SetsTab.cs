@@ -9,10 +9,10 @@ public sealed class SetsTab : GlamourTab
 {
     #region Fields
 
-    private readonly Configuration configuration;
-    private readonly SettingsWindow settingsWindow;
-    private readonly GlamourSelection glamourSelection;
-    private readonly BardingCatalog bardingCatalog;
+    private readonly Configuration Configuration;
+    private readonly SettingsWindow SettingsWindow;
+    private readonly GlamourSelection GlamourSelection;
+    private readonly BardingCatalog BardingCatalog;
 
     #endregion
 
@@ -30,10 +30,10 @@ public sealed class SetsTab : GlamourTab
 
     public SetsTab(Configuration configuration, SettingsWindow settings_window, GlamourSelection glamour_selection, BardingCatalog barding_catalog, PieceIcons piece_icons, LargeText large_text) : base(piece_icons, large_text)
     {
-        this.configuration = configuration;
-        this.settingsWindow = settings_window;
-        this.glamourSelection = glamour_selection;
-        this.bardingCatalog = barding_catalog;
+        this.Configuration = configuration;
+        this.SettingsWindow = settings_window;
+        this.GlamourSelection = glamour_selection;
+        this.BardingCatalog = barding_catalog;
     }
 
     #endregion
@@ -42,10 +42,10 @@ public sealed class SetsTab : GlamourTab
 
     protected override IReadOnlyList<Glamour> FindGlamours()
     {
-        return this.bardingCatalog.GetFullSets(this.configuration.SetSortOrder)
+        return this.BardingCatalog.GetFullSets(this.Configuration.SetSortOrder)
                                   .Where(s => Chocobo.OwnsAllPieces(s) &&
-                                              !this.configuration.HiddenSetIds.Contains(s.Id) &&
-                                              (!this.configuration.HideDisabledSets ||
+                                              !this.Configuration.HiddenSetIds.Contains(s.Id) &&
+                                              (!this.Configuration.HideDisabledSets ||
                                                !this.IsGreyedOut(s)))
                                   .ToList<Glamour>();
     }
@@ -54,21 +54,21 @@ public sealed class SetsTab : GlamourTab
     {
         if (Buttons.DrawIcon(FontAwesomeIcon.Cog, "Sort or hide sets"))
         {
-            this.settingsWindow.OpenSets();
+            this.SettingsWindow.OpenSets();
         }
     }
 
     protected override bool IsGreyedOut(Glamour glamour)
     {
-        return this.bardingCatalog.FindReasonNotWearable(glamour) != null;
+        return this.BardingCatalog.FindReasonNotWearable(glamour) != null;
     }
 
     protected override void DrawButtons(Glamour glamour)
     {
         this.CenteredRows.StartRow("buttons");
 
-        var reasonNotWearable = this.bardingCatalog.FindReasonNotWearable(glamour);
-        if (this.glamourSelection.IsCurrent(glamour))
+        var reasonNotWearable = this.BardingCatalog.FindReasonNotWearable(glamour);
+        if (this.GlamourSelection.IsCurrent(glamour))
         {
             Buttons.DrawDisabledText(SelectLabel, "Already chosen, at the top of Glamour Plates");
         }
@@ -78,21 +78,21 @@ public sealed class SetsTab : GlamourTab
         }
         else if (Buttons.DrawText(SelectLabel, "Use this set and show it at the top of Glamour Plates"))
         {
-            this.glamourSelection.Select(glamour);
+            this.GlamourSelection.Select(glamour);
         }
 
         ImGui.SameLine();
-        if (this.configuration.Plates.Exists(p => p.Name == glamour.Name &&
+        if (this.Configuration.Plates.Exists(p => p.Name == glamour.Name &&
                                                   p.HasSamePieces(glamour)))
         {
             Buttons.DrawDisabledIcon(FontAwesomeIcon.Plus, "Already in your glamour plates");
         }
         else if (Buttons.DrawIcon(FontAwesomeIcon.Plus, "Add this set to your glamour plates"))
         {
-            var newPlate = this.configuration.AddPlate(glamour, glamour.Name);
-            if (this.glamourSelection.IsCurrent(glamour))
+            var newPlate = this.Configuration.AddPlate(glamour, glamour.Name);
+            if (this.GlamourSelection.IsCurrent(glamour))
             {
-                this.glamourSelection.Select(newPlate);
+                this.GlamourSelection.Select(newPlate);
             }
         }
 

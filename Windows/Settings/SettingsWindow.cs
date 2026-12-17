@@ -12,9 +12,9 @@ public sealed class SettingsWindow : Window
     private static readonly Vector2 SidebarSize = new(120, 420);
     private static readonly Vector2 PageSize = new(380, 420);
 
-    private readonly SettingsPage platesPage;
-    private readonly SettingsPage setsPage;
-    private SettingsPage openPage;
+    private readonly SettingsPage PlatesPage;
+    private readonly SettingsPage SetsPage;
+    private SettingsPage OpenPage;
 
     #endregion
 
@@ -22,9 +22,9 @@ public sealed class SettingsWindow : Window
 
     public SettingsWindow(Configuration configuration, BardingCatalog barding_catalog) : base("Chocobo Glamour Plate Settings", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
     {
-        this.platesPage = new PlatesSettingsPage(configuration);
-        this.setsPage = new SetsSettingsPage(configuration, barding_catalog);
-        this.openPage = this.platesPage;
+        this.PlatesPage = new PlatesSettingsPage(configuration);
+        this.SetsPage = new SetsSettingsPage(configuration, barding_catalog);
+        this.OpenPage = this.PlatesPage;
     }
 
     #endregion
@@ -33,13 +33,13 @@ public sealed class SettingsWindow : Window
 
     public void OpenPlates()
     {
-        this.openPage = this.platesPage;
+        this.OpenPage = this.PlatesPage;
         this.IsOpen = true;
     }
 
     public void OpenSets()
     {
-        this.openPage = this.setsPage;
+        this.OpenPage = this.SetsPage;
         this.IsOpen = true;
     }
 
@@ -47,8 +47,8 @@ public sealed class SettingsWindow : Window
     {
         if (ImGui.BeginChild("sidebar", SidebarSize * ImGuiHelpers.GlobalScale, true))
         {
-            this.DrawSidebarEntry(this.platesPage);
-            this.DrawSidebarEntry(this.setsPage);
+            this.DrawSidebarEntry(this.PlatesPage);
+            this.DrawSidebarEntry(this.SetsPage);
         }
 
         ImGui.EndChild();
@@ -56,7 +56,7 @@ public sealed class SettingsWindow : Window
 
         if (ImGui.BeginChild("page", PageSize * ImGuiHelpers.GlobalScale, true))
         {
-            this.openPage.Draw();
+            this.OpenPage.Draw();
         }
 
         ImGui.EndChild();
@@ -64,9 +64,9 @@ public sealed class SettingsWindow : Window
 
     private void DrawSidebarEntry(SettingsPage page)
     {
-        if (ImGui.Selectable(page.Title, page == this.openPage))
+        if (ImGui.Selectable(page.Title, page == this.OpenPage))
         {
-            this.openPage = page;
+            this.OpenPage = page;
         }
     }
 

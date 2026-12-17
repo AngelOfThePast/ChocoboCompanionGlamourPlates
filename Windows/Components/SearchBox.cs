@@ -12,7 +12,7 @@ public sealed class SearchBox(string hint)
     private const float UnscaledWidth = 200;
     private const float FullWidth = -1;
 
-    private string text = string.Empty;
+    private string Text = string.Empty;
 
     #endregion
 
@@ -32,17 +32,17 @@ public sealed class SearchBox(string hint)
 
     public void Clear()
     {
-        this.text = string.Empty;
+        this.Text = string.Empty;
     }
 
     public bool Matches(Glamour glamour)
     {
-        return glamour.Name.Contains(this.text.Trim(), StringComparison.OrdinalIgnoreCase);
+        return glamour.Name.Contains(this.Text.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     private void DrawInput()
     {
-        ImGui.InputTextWithHint("##search", hint, ref this.text, MaxLength);
+        ImGui.InputTextWithHint("##search", hint, ref this.Text, MaxLength);
     }
 
     #endregion

@@ -11,7 +11,7 @@ public sealed class BardingCatalog
 {
     #region Fields
 
-    private readonly ExcelSheet<BuddyEquip> bardings;
+    private readonly ExcelSheet<BuddyEquip> Bardings;
 
     #endregion
 
@@ -25,8 +25,8 @@ public sealed class BardingCatalog
 
     public BardingCatalog(IDataManager data_manager)
     {
-        this.bardings = data_manager.GetExcelSheet<BuddyEquip>();
-        foreach (var barding in this.bardings.Where(b => b.RowId != Chocobo.NoBarding &&
+        this.Bardings = data_manager.GetExcelSheet<BuddyEquip>();
+        foreach (var barding in this.Bardings.Where(b => b.RowId != Chocobo.NoBarding &&
                                                          b.RowId <= byte.MaxValue &&
                                                          !b.Name.IsEmpty)
                                              .OrderBy(b => b.Order))
@@ -68,7 +68,7 @@ public sealed class BardingCatalog
 
     public string NameOf(byte barding_id)
     {
-        if (!this.bardings.TryGetRow(barding_id, out var barding) ||
+        if (!this.Bardings.TryGetRow(barding_id, out var barding) ||
             barding.Name.IsEmpty)
         {
             return "None";
@@ -79,7 +79,7 @@ public sealed class BardingCatalog
 
     public uint IconOf(byte barding_id, BardingSlot slot)
     {
-        if (!this.bardings.TryGetRow(barding_id, out var barding))
+        if (!this.Bardings.TryGetRow(barding_id, out var barding))
         {
             return 0;
         }
@@ -118,7 +118,7 @@ public sealed class BardingCatalog
             return $"This character doesn't own {this.NameOf(barding_id)}";
         }
 
-        if (!this.bardings.TryGetRow(barding_id, out var barding))
+        if (!this.Bardings.TryGetRow(barding_id, out var barding))
         {
             return null;
         }

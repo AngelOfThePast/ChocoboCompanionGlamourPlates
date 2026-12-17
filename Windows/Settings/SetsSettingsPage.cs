@@ -7,7 +7,7 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
 {
     #region Fields
 
-    private readonly SearchBox searchBox = new("Search sets");
+    private readonly SearchBox SearchBox = new("Search sets");
 
     #endregion
 
@@ -40,12 +40,12 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
 
         ImGui.Separator();
         ImGui.TextUnformatted("Hide specific sets");
-        this.searchBox.DrawFullWidth();
+        this.SearchBox.DrawFullWidth();
         if (ImGui.BeginChild("sets"))
         {
             foreach (var set in barding_catalog.GetFullSets(configuration.SetSortOrder)
                                                .Where(s => Chocobo.OwnsAllPieces(s) &&
-                                                           this.searchBox.Matches(s)))
+                                                           this.SearchBox.Matches(s)))
             {
                 var isHidden = configuration.HiddenSetIds.Contains(set.Id);
                 if (ImGui.Checkbox($"{set.Name}##{set.Id}", ref isHidden))

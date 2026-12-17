@@ -12,9 +12,9 @@ public sealed class ApplyButton : Window
     private static readonly Vector2 PositionInList = new(0.0875f, 0.917f);
     private static readonly Vector2 SizeInList = new(0.365f, 0.045f);
 
-    private readonly BardingList bardingList;
-    private readonly GlamourSelection glamourSelection;
-    private readonly BardingCatalog bardingCatalog;
+    private readonly BardingList BardingList;
+    private readonly GlamourSelection GlamourSelection;
+    private readonly BardingCatalog BardingCatalog;
 
     #endregion
 
@@ -22,9 +22,9 @@ public sealed class ApplyButton : Window
 
     public ApplyButton(BardingList barding_list, GlamourSelection glamour_selection, BardingCatalog barding_catalog) : base("##ApplyGlamourBarding", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoFocusOnAppearing)
     {
-        this.bardingList = barding_list;
-        this.glamourSelection = glamour_selection;
-        this.bardingCatalog = barding_catalog;
+        this.BardingList = barding_list;
+        this.GlamourSelection = glamour_selection;
+        this.BardingCatalog = barding_catalog;
         this.IsOpen = true;
         this.RespectCloseHotkey = false;
         this.DisableWindowSounds = true;
@@ -36,12 +36,12 @@ public sealed class ApplyButton : Window
 
     public override bool DrawConditions()
     {
-        return this.bardingList.IsOpen;
+        return this.BardingList.IsOpen;
     }
 
     public override void PreDraw()
     {
-        ImGui.SetNextWindowPos(this.bardingList.Position + this.bardingList.Size * PositionInList);
+        ImGui.SetNextWindowPos(this.BardingList.Position + this.BardingList.Size * PositionInList);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, Vector2.One);
     }
@@ -53,14 +53,14 @@ public sealed class ApplyButton : Window
 
     public override void Draw()
     {
-        var glamour = this.glamourSelection.FindCurrent();
+        var glamour = this.GlamourSelection.FindCurrent();
         if (glamour == null)
         {
             this.DrawDisabledButton("Choose a plate or set with Apply Glamour in the Companion window first");
             return;
         }
 
-        if (this.bardingList.OpenSlot is not BardingSlot slot)
+        if (this.BardingList.OpenSlot is not BardingSlot slot)
         {
             this.DrawDisabledButton("Close this list and open it again");
             return;
@@ -73,16 +73,16 @@ public sealed class ApplyButton : Window
             return;
         }
 
-        var reasonNotWearable = this.bardingCatalog.FindReasonNotWearable(piece);
+        var reasonNotWearable = this.BardingCatalog.FindReasonNotWearable(piece);
         if (reasonNotWearable != null)
         {
             this.DrawDisabledButton(reasonNotWearable);
             return;
         }
 
-        if (Buttons.DrawText(Label, $"{glamour.Name}: {this.bardingCatalog.NameOf(piece)}", this.FindButtonSize()))
+        if (Buttons.DrawText(Label, $"{glamour.Name}: {this.BardingCatalog.NameOf(piece)}", this.FindButtonSize()))
         {
-            this.bardingList.PutOnPieceFrom(glamour, slot);
+            this.BardingList.PutOnPieceFrom(glamour, slot);
         }
     }
 
@@ -93,7 +93,7 @@ public sealed class ApplyButton : Window
 
     private Vector2 FindButtonSize()
     {
-        return Vector2.Max(this.bardingList.Size * SizeInList, ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2);
+        return Vector2.Max(this.BardingList.Size * SizeInList, ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2);
     }
 
     #endregion

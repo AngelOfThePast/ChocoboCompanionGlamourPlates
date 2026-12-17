@@ -16,7 +16,7 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
     private const int PickBardingEvent = 20;
     private const int PickBardingValueCount = 3;
 
-    private readonly IAgentLifecycle agentLifecycle;
+    private readonly IAgentLifecycle AgentLifecycle;
 
     #endregion
 
@@ -30,7 +30,7 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     public BardingList(IGameGui game_gui, IAgentLifecycle agent_lifecycle) : base(game_gui, AddonName)
     {
-        this.agentLifecycle = agent_lifecycle;
+        this.AgentLifecycle = agent_lifecycle;
         agent_lifecycle.RegisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, this.OnCompanionWindowEvent);
     }
 
@@ -40,7 +40,7 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     public void Dispose()
     {
-        this.agentLifecycle.UnregisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, this.OnCompanionWindowEvent);
+        this.AgentLifecycle.UnregisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, this.OnCompanionWindowEvent);
     }
 
     public void PutOnPieceFrom(Outfit outfit, BardingSlot slot)

@@ -11,9 +11,9 @@ public abstract class GlamourTab
 
     protected const string SelectLabel = "Apply Glamour";
 
-    private readonly ScrollArea scrollArea = new();
-    private readonly PieceIcons pieceIcons;
-    private readonly LargeText largeText;
+    private readonly ScrollArea ScrollArea = new();
+    private readonly PieceIcons PieceIcons;
+    private readonly LargeText LargeText;
 
     #endregion
 
@@ -33,8 +33,8 @@ public abstract class GlamourTab
 
     protected GlamourTab(PieceIcons piece_icons, LargeText large_text)
     {
-        this.pieceIcons = piece_icons;
-        this.largeText = large_text;
+        this.PieceIcons = piece_icons;
+        this.LargeText = large_text;
     }
 
     #endregion
@@ -56,12 +56,12 @@ public abstract class GlamourTab
         this.CenteredRows.EndRow();
         ImGui.Separator();
 
-        if (this.scrollArea.Start(this.CenteredRows.WidestRow))
+        if (this.ScrollArea.Start(this.CenteredRows.WidestRow))
         {
             this.DrawGlamours();
         }
 
-        this.scrollArea.End();
+        this.ScrollArea.End();
         ImGui.EndTabItem();
     }
 
@@ -78,7 +78,7 @@ public abstract class GlamourTab
 
     protected virtual void DrawName(Glamour glamour)
     {
-        this.largeText.Draw(glamour.Name);
+        this.LargeText.Draw(glamour.Name);
     }
 
     protected virtual void DrawPieceLabel(Glamour glamour, BardingSlot slot)
@@ -121,9 +121,9 @@ public abstract class GlamourTab
             this.CenteredRows.StartRow("pieces");
             foreach (var slot in Enum.GetValues<BardingSlot>())
             {
-                this.pieceIcons.StartPiece(slot);
+                this.PieceIcons.StartPiece(slot);
                 this.DrawPieceLabel(glamour, slot);
-                this.pieceIcons.EndPieceWithIcon(glamour, slot);
+                this.PieceIcons.EndPieceWithIcon(glamour, slot);
             }
 
             this.CenteredRows.EndRow();

@@ -11,9 +11,9 @@ public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPa
 
     private const float NumberInputWidth = 50;
 
-    private readonly PlateEditor plateEditor = new(configuration);
-    private Guid? editedPlateId;
-    private int editedNumber;
+    private readonly PlateEditor PlateEditor = new(configuration);
+    private Guid? EditedPlateId;
+    private int EditedNumber;
 
     #endregion
 
@@ -43,39 +43,39 @@ public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPa
             ImGui.PushID(plate.Id.ToString());
 
             var number = plate.Number;
-            if (plate.Id == this.editedPlateId)
+            if (plate.Id == this.EditedPlateId)
             {
-                number = this.editedNumber;
+                number = this.EditedNumber;
             }
 
             ImGui.SetNextItemWidth(NumberInputWidth * ImGuiHelpers.GlobalScale);
             if (ImGui.InputInt("##number", ref number, 0))
             {
-                this.editedPlateId = plate.Id;
-                this.editedNumber = number;
+                this.EditedPlateId = plate.Id;
+                this.EditedNumber = number;
             }
 
             if (ImGui.IsItemDeactivated() &&
-                plate.Id == this.editedPlateId)
+                plate.Id == this.EditedPlateId)
             {
-                this.editedPlateId = null;
-                if (this.editedNumber >= 1 &&
-                    this.editedNumber != plate.Number)
+                this.EditedPlateId = null;
+                if (this.EditedNumber >= 1 &&
+                    this.EditedNumber != plate.Number)
                 {
-                    configuration.SwapPlateNumber(plate, this.editedNumber);
+                    configuration.SwapPlateNumber(plate, this.EditedNumber);
                 }
             }
 
             ImGui.SameLine();
-            this.plateEditor.DrawRenameButton(plate);
+            this.PlateEditor.DrawRenameButton(plate);
 
             ImGui.SameLine();
-            this.plateEditor.DrawDeleteButton(plate);
+            this.PlateEditor.DrawDeleteButton(plate);
 
             ImGui.SameLine();
-            if (this.plateEditor.IsRenaming(plate))
+            if (this.PlateEditor.IsRenaming(plate))
             {
-                this.plateEditor.DrawNameInput();
+                this.PlateEditor.DrawNameInput();
             }
             else
             {
