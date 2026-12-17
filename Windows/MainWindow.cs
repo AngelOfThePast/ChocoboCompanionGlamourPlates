@@ -1,44 +1,32 @@
 using System;
-using ChocoboCompanionGlamourPlates.Barding;
 using ChocoboCompanionGlamourPlates.Game;
 using ChocoboCompanionGlamourPlates.Settings;
-using ChocoboCompanionGlamourPlates.Windows.Components;
-using ChocoboCompanionGlamourPlates.Windows.Settings;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.ManagedFontAtlas;
 using Dalamud.Interface.Windowing;
-using Dalamud.Plugin;
 
 namespace ChocoboCompanionGlamourPlates.Windows;
 
-public sealed class MainWindow : Window, IDisposable
+public sealed class MainWindow : Window
 {
-    private const float NameFontSize = 24;
-
     private readonly GameWindow companionWindow;
     private readonly BardingList bardingList;
     private readonly Configuration configuration;
-    private readonly IFontHandle nameFont;
     private readonly PlatesTab platesTab;
     private readonly SetsTab setsTab;
 
-    public MainWindow(GameWindow companionWindow, BardingList bardingList, Configuration configuration, SettingsWindow settingsWindow, GlamourSelection glamourSelection, BardingCatalog bardingCatalog, PieceIcons pieceIcons, IDalamudPluginInterface pluginInterface)
+    public MainWindow(GameWindow companionWindow, BardingList bardingList, Configuration configuration, PlatesTab platesTab, SetsTab setsTab)
         : base("Companion Glamour Plates", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse)
     {
         this.companionWindow = companionWindow;
         this.bardingList = bardingList;
         this.configuration = configuration;
-        nameFont = pluginInterface.UiBuilder.FontAtlas.NewDelegateFontHandle(
-            font => font.OnPreBuild(toolkit => toolkit.AddDalamudDefaultFont(NameFontSize)));
-        platesTab = new PlatesTab(configuration, settingsWindow, glamourSelection, bardingCatalog, pieceIcons, nameFont, pluginInterface);
-        setsTab = new SetsTab(configuration, settingsWindow, bardingCatalog, glamourSelection, pieceIcons, nameFont, pluginInterface);
+        this.platesTab = platesTab;
+        this.setsTab = setsTab;
         IsOpen = true;
         ShowCloseButton = false;
         RespectCloseHotkey = false;
         DisableWindowSounds = true;
     }
-
-    public void Dispose() => nameFont.Dispose();
 
     public override bool DrawConditions() => companionWindow.IsOpen && !bardingList.Window.IsOpen;
 

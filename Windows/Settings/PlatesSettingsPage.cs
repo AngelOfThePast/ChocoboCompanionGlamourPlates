@@ -5,24 +5,20 @@ using ChocoboCompanionGlamourPlates.Settings;
 using ChocoboCompanionGlamourPlates.Windows.Components;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
-using Dalamud.Plugin;
 
 namespace ChocoboCompanionGlamourPlates.Windows.Settings;
 
-public sealed class PlatesSettingsPage(Configuration configuration, IDalamudPluginInterface pluginInterface)
+public sealed class PlatesSettingsPage(Configuration configuration)
 {
     private const float NumberInputWidth = 50;
 
-    private readonly PlateEditor plateEditor = new(configuration, pluginInterface);
+    private readonly PlateEditor plateEditor = new(configuration);
     private Guid? editedPlateId;
     private int editedNumber;
 
     public void Draw()
     {
-        ImGui.TextUnformatted("Sort plates");
-        DrawSortOption(PlateSortOrder.Numerical);
-        ImGui.SameLine();
-        DrawSortOption(PlateSortOrder.Alphabetical);
+        SortOptions.Draw("Sort plates", configuration.PlateSortOrder, ChooseSortOrder);
 
         ImGui.Separator();
         ImGui.TextUnformatted("Your plates");
@@ -31,13 +27,10 @@ public sealed class PlatesSettingsPage(Configuration configuration, IDalamudPlug
             DrawPlate(plate);
     }
 
-    private void DrawSortOption(PlateSortOrder sortOrder)
+    private void ChooseSortOrder(PlateSortOrder sortOrder)
     {
-        if (!ImGui.RadioButton(sortOrder.ToString(), configuration.PlateSortOrder == sortOrder))
-            return;
-
         configuration.PlateSortOrder = sortOrder;
-        pluginInterface.SavePluginConfig(configuration);
+        configuration.Save();
     }
 
     private void DrawPlate(BardingSet plate)
@@ -69,6 +62,5 @@ public sealed class PlatesSettingsPage(Configuration configuration, IDalamudPlug
             return;
 
         configuration.SwapPlateNumber(plate, editedNumber);
-        pluginInterface.SavePluginConfig(configuration);
     }
 }

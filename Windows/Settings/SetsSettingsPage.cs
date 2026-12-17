@@ -1,26 +1,19 @@
-using System;
 using System.Linq;
 using ChocoboCompanionGlamourPlates.Barding;
 using ChocoboCompanionGlamourPlates.Game;
 using ChocoboCompanionGlamourPlates.Settings;
+using ChocoboCompanionGlamourPlates.Windows.Components;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Plugin;
 
 namespace ChocoboCompanionGlamourPlates.Windows.Settings;
 
-public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog bardingCatalog, IDalamudPluginInterface pluginInterface)
+public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog bardingCatalog)
 {
-    private const int MaxSearchLength = 40;
-    private const float FullWidth = -1;
-
-    private string searchText = string.Empty;
+    private readonly SearchBox searchBox = new("Search sets");
 
     public void Draw()
     {
-        ImGui.TextUnformatted("Sort sets");
-        DrawSortOption(SetSortOrder.Standard);
-        ImGui.SameLine();
-        DrawSortOption(SetSortOrder.Alphabetical);
+        SortOptions.Draw("Sort sets", configuration.SetSortOrder, ChooseSortOrder);
 
         ImGui.Separator();
         DrawHideDisabledSets();
@@ -29,13 +22,10 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
         DrawHideSpecificSets();
     }
 
-    private void DrawSortOption(SetSortOrder sortOrder)
+    private void ChooseSortOrder(SetSortOrder sortOrder)
     {
-        if (!ImGui.RadioButton(sortOrder.ToString(), configuration.SetSortOrder == sortOrder))
-            return;
-
         configuration.SetSortOrder = sortOrder;
-        pluginInterface.SavePluginConfig(configuration);
+        configuration.Save();
     }
 
     private void DrawHideDisabledSets()
@@ -44,28 +34,23 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
         if (ImGui.Checkbox("Hide disabled sets", ref hideDisabledSets))
         {
             configuration.HideDisabledSets = hideDisabledSets;
-            pluginInterface.SavePluginConfig(configuration);
+            configuration.Save();
         }
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Hides the greyed out sets that belong to another Grand Company");
+        Tooltip.ShowOnHover("Hides the greyed out sets that belong to another Grand Company");
     }
 
     private void DrawHideSpecificSets()
     {
         ImGui.TextUnformatted("Hide specific sets");
-        ImGui.SetNextItemWidth(FullWidth);
-        ImGui.InputTextWithHint("##search", "Search sets", ref searchText, MaxSearchLength);
+        searchBox.DrawFullWidth();
 
         if (ImGui.BeginChild("sets"))
         {
-            foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder).Where(Chocobo.OwnsAllPieces).Where(MatchesSearch))
+            foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder).Where(Chocobo.OwnsAllPieces).Where(searchBox.Matches))
                 DrawHideSet(set);
         }
         ImGui.EndChild();
     }
-
-    private bool MatchesSearch(BardingSet set) =>
-        set.Name.Contains(searchText.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private void DrawHideSet(BardingSet set)
     {
@@ -74,9 +59,8 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
             return;
 
         if (isHidden)
-            configuration.HiddenSetIds.Add(set.Id);
+            configuration.HideSet(set);
         else
-            configuration.HiddenSetIds.Remove(set.Id);
-        pluginInterface.SavePluginConfig(configuration);
+            configuration.ShowSet(set);
     }
 }

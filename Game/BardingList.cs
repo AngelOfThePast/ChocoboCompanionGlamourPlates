@@ -1,6 +1,7 @@
 using System;
 using ChocoboCompanionGlamourPlates.Barding;
-using Dalamud.Hooking;
+using Dalamud.Game.Agent;
+using Dalamud.Game.Agent.AgentArgTypes;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -8,26 +9,27 @@ namespace ChocoboCompanionGlamourPlates.Game;
 
 public sealed unsafe class BardingList : IDisposable
 {
-    private const string AppearanceAddonName = "BuddyAppearance";
-    private const string ListAddonName = "BuddyEquipList";
+    private const string AddonName = "BuddyEquipList";
     private const int OpenListEvent = 16;
+    private const int OpenListValueCount = 2;
     private const int PickBardingEvent = 20;
+    private const int PickBardingValueCount = 3;
 
-    private readonly Hook<AtkUnitBase.Delegates.FireCallback> callbackHook;
+    private readonly IAgentLifecycle agentLifecycle;
 
-    public BardingList(IGameGui gameGui, IGameInteropProvider interop)
+    public BardingList(IGameGui gameGui, IAgentLifecycle agentLifecycle)
     {
-        Window = new GameWindow(gameGui, ListAddonName);
-        callbackHook = interop.HookFromAddress<AtkUnitBase.Delegates.FireCallback>(
-            (nint)AtkUnitBase.MemberFunctionPointers.FireCallback, OnCallback);
-        callbackHook.Enable();
+        this.agentLifecycle = agentLifecycle;
+        Window = new GameWindow(gameGui, AddonName);
+        agentLifecycle.RegisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, OnCompanionWindowEvent);
     }
 
     public GameWindow Window { get; }
 
     public BardingSlot? OpenSlot { get; private set; }
 
-    public void Dispose() => callbackHook.Dispose();
+    public void Dispose() =>
+        agentLifecycle.UnregisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, OnCompanionWindowEvent);
 
     public void PutOnPieceFrom(BardingSet set, BardingSlot slot)
     {
@@ -46,18 +48,24 @@ public sealed unsafe class BardingList : IDisposable
         if (!Window.IsOpen)
             return;
 
-        var values = stackalloc AtkValue[3];
+        var values = stackalloc AtkValue[PickBardingValueCount];
         values[0].SetInt(PickBardingEvent);
         values[1].SetInt((int)slot);
         values[2].SetInt(barding);
-        ((AtkUnitBase*)Window.Addon.Address)->FireCallback(3, values, true);
+        ((AtkUnitBase*)Window.Addon.Address)->FireCallback(PickBardingValueCount, values, true);
     }
 
-    private bool OnCallback(AtkUnitBase* addon, uint valueCount, AtkValue* values, bool close)
+    private void OnCompanionWindowEvent(AgentEvent type, AgentArgs args)
     {
-        if (valueCount >= 2 && values[0].Int == OpenListEvent && addon->NameString == AppearanceAddonName)
-            OpenSlot = (BardingSlot)values[1].Int;
+        if (args is not AgentReceiveEventArgs { ValueCount: >= OpenListValueCount } received)
+            return;
 
-        return callbackHook.Original(addon, valueCount, values, close);
+        var values = (AtkValue*)received.AtkValues;
+        if (values[0].Int != OpenListEvent)
+            return;
+
+        var slot = (BardingSlot)values[1].Int;
+        if (Enum.IsDefined(slot))
+            OpenSlot = slot;
     }
 }

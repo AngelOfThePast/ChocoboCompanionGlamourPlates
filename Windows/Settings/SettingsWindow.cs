@@ -5,7 +5,6 @@ using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
-using Dalamud.Plugin;
 
 namespace ChocoboCompanionGlamourPlates.Windows.Settings;
 
@@ -18,11 +17,11 @@ public sealed class SettingsWindow : Window
     private readonly SetsSettingsPage setsPage;
     private SettingsPage openPage = SettingsPage.Plates;
 
-    public SettingsWindow(Configuration configuration, BardingCatalog bardingCatalog, IDalamudPluginInterface pluginInterface)
+    public SettingsWindow(Configuration configuration, BardingCatalog bardingCatalog)
         : base("Chocobo Glamour Plate Settings", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
     {
-        platesPage = new PlatesSettingsPage(configuration, pluginInterface);
-        setsPage = new SetsSettingsPage(configuration, bardingCatalog, pluginInterface);
+        platesPage = new PlatesSettingsPage(configuration);
+        setsPage = new SetsSettingsPage(configuration, bardingCatalog);
     }
 
     private enum SettingsPage

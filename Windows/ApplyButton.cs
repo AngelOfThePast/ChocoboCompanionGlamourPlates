@@ -1,6 +1,7 @@
 using System.Numerics;
 using ChocoboCompanionGlamourPlates.Barding;
 using ChocoboCompanionGlamourPlates.Game;
+using ChocoboCompanionGlamourPlates.Windows.Components;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
 
@@ -8,7 +9,7 @@ namespace ChocoboCompanionGlamourPlates.Windows;
 
 public sealed class ApplyButton : Window
 {
-    private const string Label = "Apply Glamour Barding";
+    public const string Label = "Apply Glamour Barding";
     private static readonly Vector2 PositionInList = new(0.0875f, 0.917f);
     private static readonly Vector2 SizeInList = new(0.365f, 0.045f);
 
@@ -43,14 +44,9 @@ public sealed class ApplyButton : Window
     {
         var selectedSet = glamourSelection.Current;
         var reasonNotToApply = FindReasonNotToApply(selectedSet);
-
-        ImGui.BeginDisabled(reasonNotToApply != null);
-        if (ImGui.Button(Label, FitLabel(bardingList.Window.Size * SizeInList)))
+        var tooltip = reasonNotToApply ?? DescribePiece(selectedSet!);
+        if (Buttons.DrawText(Label, tooltip, reasonNotToApply == null, FitLabel(bardingList.Window.Size * SizeInList)))
             bardingList.PutOnPieceFrom(selectedSet!, bardingList.OpenSlot!.Value);
-        ImGui.EndDisabled();
-
-        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            ImGui.SetTooltip(reasonNotToApply ?? DescribePiece(selectedSet!));
     }
 
     private static Vector2 FitLabel(Vector2 size)

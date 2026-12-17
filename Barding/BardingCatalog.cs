@@ -27,6 +27,20 @@ public sealed class BardingCatalog(IDataManager dataManager)
         return string.IsNullOrEmpty(name) ? "None" : name;
     }
 
+    public uint IconOf(byte barding, BardingSlot slot)
+    {
+        if (bardings.GetRowOrDefault(barding) is not { } row)
+            return 0;
+
+        return slot switch
+        {
+            BardingSlot.Head => row.IconHead,
+            BardingSlot.Body => row.IconBody,
+            BardingSlot.Legs => row.IconLegs,
+            _ => throw new ArgumentOutOfRangeException(nameof(slot)),
+        };
+    }
+
     public string? FindReasonNotWearable(BardingSet set) =>
         FindReasonNotWearable(set.Head) ?? FindReasonNotWearable(set.Body) ?? FindReasonNotWearable(set.Legs);
 
@@ -62,18 +76,4 @@ public sealed class BardingCatalog(IDataManager dataManager)
 
     private byte PieceOrNone(byte barding, BardingSlot slot) =>
         IconOf(barding, slot) == 0 ? Chocobo.NoBarding : barding;
-
-    public uint IconOf(byte barding, BardingSlot slot)
-    {
-        if (bardings.GetRowOrDefault(barding) is not { } row)
-            return 0;
-
-        return slot switch
-        {
-            BardingSlot.Head => row.IconHead,
-            BardingSlot.Body => row.IconBody,
-            BardingSlot.Legs => row.IconLegs,
-            _ => throw new ArgumentOutOfRangeException(nameof(slot)),
-        };
-    }
 }

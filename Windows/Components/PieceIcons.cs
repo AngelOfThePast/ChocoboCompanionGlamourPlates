@@ -25,8 +25,7 @@ public sealed class PieceIcons(BardingCatalog bardingCatalog, ITextureProvider t
             CenterOverIcon(slot.ToString());
             drawLabel(slot);
             DrawIcon(bardingCatalog.IconOf(set.PieceFor(slot), slot));
-            if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-                ImGui.SetTooltip(bardingCatalog.NameOf(set.PieceFor(slot)));
+            Tooltip.ShowOnHover(bardingCatalog.NameOf(set.PieceFor(slot)));
             ImGui.EndGroup();
         }
     }

@@ -3,13 +3,11 @@ using ChocoboCompanionGlamourPlates.Barding;
 using ChocoboCompanionGlamourPlates.Settings;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
-using Dalamud.Plugin;
 
 namespace ChocoboCompanionGlamourPlates.Windows.Components;
 
-public sealed class PlateEditor(Configuration configuration, IDalamudPluginInterface pluginInterface)
+public sealed class PlateEditor(Configuration configuration)
 {
     private const int MaxNameLength = 40;
     private const float NameInputWidth = 200;
@@ -28,18 +26,14 @@ public sealed class PlateEditor(Configuration configuration, IDalamudPluginInter
 
     public void DrawRenameButton(BardingSet plate)
     {
-        if (ImGuiComponents.IconButton(FontAwesomeIcon.PencilAlt))
+        if (Buttons.DrawIcon(FontAwesomeIcon.PencilAlt, "Rename this plate"))
             StartRenaming(plate);
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Rename this plate");
     }
 
     public void DrawDeleteButton(BardingSet plate)
     {
-        if (ImGuiComponents.IconButton(FontAwesomeIcon.Trash) && ImGui.GetIO().KeyCtrl)
-            Delete(plate);
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Hold Ctrl and click to delete");
+        if (Buttons.DrawIcon(FontAwesomeIcon.Trash, "Hold Ctrl and click to delete") && ImGui.GetIO().KeyCtrl)
+            configuration.RemovePlate(plate);
     }
 
     private void DrawNameInput(BardingSet plate)
@@ -68,13 +62,6 @@ public sealed class PlateEditor(Configuration configuration, IDalamudPluginInter
         if (name.Length == 0 || name == plate.Name)
             return;
 
-        plate.Name = name;
-        pluginInterface.SavePluginConfig(configuration);
-    }
-
-    private void Delete(BardingSet plate)
-    {
-        configuration.RemovePlate(plate);
-        pluginInterface.SavePluginConfig(configuration);
+        configuration.RenamePlate(plate, name);
     }
 }

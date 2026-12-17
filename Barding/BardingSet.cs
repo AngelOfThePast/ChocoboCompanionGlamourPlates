@@ -13,6 +13,11 @@ public sealed class BardingSet
     public byte Body { get; set; }
     public byte Legs { get; set; }
 
+    private bool HasDefaultName =>
+        Name.StartsWith(DefaultNameStart) && int.TryParse(Name[DefaultNameStart.Length..], out _);
+
+    public static string DefaultNameFor(int number) => $"{DefaultNameStart}{number}";
+
     public void CopyPiecesFrom(BardingSet other)
     {
         Head = other.Head;
@@ -22,11 +27,6 @@ public sealed class BardingSet
 
     public bool HasSamePieces(BardingSet other) =>
         Head == other.Head && Body == other.Body && Legs == other.Legs;
-
-    private bool HasDefaultName =>
-        Name.StartsWith(DefaultNameStart) && int.TryParse(Name[DefaultNameStart.Length..], out _);
-
-    public static string DefaultNameFor(int number) => $"{DefaultNameStart}{number}";
 
     public void ChangeNumber(int number)
     {
