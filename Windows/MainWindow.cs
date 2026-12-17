@@ -36,7 +36,8 @@ public sealed class MainWindow : Window
 
     public override bool DrawConditions()
     {
-        return companionWindow.IsOpen && !bardingList.IsOpen;
+        return companionWindow.IsOpen &&
+               !bardingList.IsOpen;
     }
 
     public override void PreDraw()

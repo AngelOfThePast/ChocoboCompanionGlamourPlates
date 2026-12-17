@@ -10,7 +10,8 @@ public class GameWindow(IGameGui gameGui, string addonName)
 
     public AtkUnitBasePtr Addon => gameGui.GetAddonByName(addonName);
 
-    public bool IsOpen => !Addon.IsNull && Addon.IsVisible;
+    public bool IsOpen => !Addon.IsNull &&
+                          Addon.IsVisible;
 
     public Vector2 Position => Addon.Position;
 

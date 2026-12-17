@@ -71,7 +71,7 @@ public sealed class Configuration : IPluginConfiguration
     public void SwapPlateNumber(GlamourPlate plate, int newNumber)
     {
         var allowedNumber = Math.Clamp(newNumber, 1, Plates.Count);
-        var plateToSwapWith = Plates.Find(other => other.Number == allowedNumber);
+        var plateToSwapWith = Plates.Find(p => p.Number == allowedNumber);
         if (plateToSwapWith == null)
         {
             return;
@@ -91,7 +91,8 @@ public sealed class Configuration : IPluginConfiguration
     private void CloseNumberGaps()
     {
         var number = 1;
-        foreach (var plate in Plates.OrderBy(plate => plate.Number).ToList())
+        foreach (var plate in Plates.OrderBy(p => p.Number)
+                                    .ToList())
         {
             plate.ChangeNumber(number);
             number++;

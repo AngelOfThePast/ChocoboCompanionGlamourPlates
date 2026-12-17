@@ -53,13 +53,13 @@ public sealed class PlatesTab : GlamourTab
             glamours.Add(current);
         }
 
-        var plates = configuration.Plates.OrderBy(plate => plate.Number);
+        var plates = configuration.Plates.OrderBy(p => p.Number);
         if (configuration.PlateSortOrder == PlateSortOrder.Alphabetical)
         {
-            plates = configuration.Plates.OrderBy(plate => plate.Name, StringComparer.CurrentCultureIgnoreCase);
+            plates = configuration.Plates.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase);
         }
 
-        glamours.AddRange(plates.Where(plate => !glamourSelection.IsCurrent(plate)));
+        glamours.AddRange(plates.Where(p => !glamourSelection.IsCurrent(p)));
         return glamours;
     }
 

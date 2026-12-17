@@ -43,7 +43,9 @@ public sealed class SetsSettingsPage(Configuration configuration, BardingCatalog
         searchBox.DrawFullWidth();
         if (ImGui.BeginChild("sets"))
         {
-            foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder).Where(Chocobo.OwnsAllPieces).Where(searchBox.Matches))
+            foreach (var set in bardingCatalog.GetFullSets(configuration.SetSortOrder)
+                                              .Where(s => Chocobo.OwnsAllPieces(s) &&
+                                                          searchBox.Matches(s)))
             {
                 var isHidden = configuration.HiddenSetIds.Contains(set.Id);
                 if (ImGui.Checkbox($"{set.Name}##{set.Id}", ref isHidden))

@@ -79,7 +79,8 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     private void OnCompanionWindowEvent(AgentEvent type, AgentArgs args)
     {
-        if (args is not AgentReceiveEventArgs received || received.ValueCount < OpenListValueCount)
+        if (args is not AgentReceiveEventArgs received ||
+            received.ValueCount < OpenListValueCount)
         {
             return;
         }

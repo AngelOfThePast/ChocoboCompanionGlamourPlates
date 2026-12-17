@@ -37,7 +37,8 @@ public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPa
         ImGui.Separator();
         ImGui.TextUnformatted("Your plates");
         ImGui.TextDisabled("Changing a number swaps the two plates.");
-        foreach (var plate in configuration.Plates.OrderBy(plate => plate.Number).ToList())
+        foreach (var plate in configuration.Plates.OrderBy(p => p.Number)
+                                                  .ToList())
         {
             ImGui.PushID(plate.Id.ToString());
 
@@ -54,10 +55,12 @@ public sealed class PlatesSettingsPage(Configuration configuration) : SettingsPa
                 editedNumber = number;
             }
 
-            if (ImGui.IsItemDeactivated() && plate.Id == editedPlateId)
+            if (ImGui.IsItemDeactivated() &&
+                plate.Id == editedPlateId)
             {
                 editedPlateId = null;
-                if (editedNumber >= 1 && editedNumber != plate.Number)
+                if (editedNumber >= 1 &&
+                    editedNumber != plate.Number)
                 {
                     configuration.SwapPlateNumber(plate, editedNumber);
                 }

@@ -31,7 +31,9 @@ public class Outfit
 
     public bool HasSamePieces(Outfit other)
     {
-        return Head == other.Head && Body == other.Body && Legs == other.Legs;
+        return Head == other.Head &&
+               Body == other.Body &&
+               Legs == other.Legs;
     }
 
     public void CopyPiecesFrom(Outfit other)

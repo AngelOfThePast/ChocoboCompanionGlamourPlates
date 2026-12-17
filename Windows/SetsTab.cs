@@ -43,10 +43,11 @@ public sealed class SetsTab : GlamourTab
     protected override IReadOnlyList<Glamour> FindGlamours()
     {
         return bardingCatalog.GetFullSets(configuration.SetSortOrder)
-            .Where(Chocobo.OwnsAllPieces)
-            .Where(set => !configuration.HiddenSetIds.Contains(set.Id))
-            .Where(set => !configuration.HideDisabledSets || !IsGreyedOut(set))
-            .ToList<Glamour>();
+                             .Where(s => Chocobo.OwnsAllPieces(s) &&
+                                         !configuration.HiddenSetIds.Contains(s.Id) &&
+                                         (!configuration.HideDisabledSets ||
+                                          !IsGreyedOut(s)))
+                             .ToList<Glamour>();
     }
 
     protected override void DrawToolbarButtons()
@@ -81,7 +82,8 @@ public sealed class SetsTab : GlamourTab
         }
 
         ImGui.SameLine();
-        if (configuration.Plates.Exists(plate => plate.Name == glamour.Name && plate.HasSamePieces(glamour)))
+        if (configuration.Plates.Exists(p => p.Name == glamour.Name &&
+                                             p.HasSamePieces(glamour)))
         {
             Buttons.DrawDisabledIcon(FontAwesomeIcon.Plus, "Already in your glamour plates");
         }

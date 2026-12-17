@@ -95,7 +95,8 @@ public abstract class GlamourTab
             return;
         }
 
-        var matchingGlamours = glamours.Where(SearchBox.Matches).ToList();
+        var matchingGlamours = glamours.Where(SearchBox.Matches)
+                                       .ToList();
         if (matchingGlamours.Count == 0)
         {
             DrawMessage("Nothing matches your search.");

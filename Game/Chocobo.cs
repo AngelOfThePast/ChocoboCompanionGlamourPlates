@@ -25,7 +25,9 @@ public static unsafe class Chocobo
 
     public static bool OwnsAllPieces(Outfit outfit)
     {
-        return Owns(outfit.Head) && Owns(outfit.Body) && Owns(outfit.Legs);
+        return Owns(outfit.Head) &&
+               Owns(outfit.Body) &&
+               Owns(outfit.Legs);
     }
 
     public static bool Owns(byte barding)
