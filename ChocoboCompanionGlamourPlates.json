@@ -1,0 +1,10 @@
+{
+  "Author": "AngelOfThePast",
+  "Name": "Chocobo Companion Glamour Plates",
+  "InternalName": "ChocoboCompanionGlamourPlates",
+  "Punchline": "Save chocobo barding as glamour plates and put them on from the barding lists.",
+  "Description": "Adds a window beside the Companion window where you can save, rename and search glamour plates for your chocobo and browse every barding set you own. Choose one, then open the head, body or legs list and click Apply Glamour Barding to put on that piece.",
+  "ApplicableVersion": "any",
+  "Tags": [ "chocobo", "barding", "glamour" ],
+  "DalamudApiLevel": 15
+}
