@@ -5,7 +5,7 @@ using Dalamud.Interface.Utility;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class PlatesSettingsPage : SettingsPage
+public sealed class PlatesSettingsPage : SettingsPageBase
 {
     #region Fields
 

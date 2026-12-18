@@ -1,6 +1,6 @@
 namespace ChocoboCompanionGlamourPlates;
 
-public abstract class SettingsPage
+public abstract class SettingsPageBase
 {
     #region Properties
 

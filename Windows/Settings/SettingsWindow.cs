@@ -12,9 +12,9 @@ public sealed class SettingsWindow : Window
     private static readonly Vector2 SidebarSize = new(120, 420);
     private static readonly Vector2 PageSize = new(380, 420);
 
-    private readonly SettingsPage PlatesPage;
-    private readonly SettingsPage SetsPage;
-    private SettingsPage OpenPage;
+    private readonly SettingsPageBase PlatesPage;
+    private readonly SettingsPageBase SetsPage;
+    private SettingsPageBase OpenPage;
 
     #endregion
 

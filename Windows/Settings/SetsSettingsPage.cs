@@ -3,7 +3,7 @@ using Dalamud.Bindings.ImGui;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class SetsSettingsPage : SettingsPage
+public sealed class SetsSettingsPage : SettingsPageBase
 {
     #region Fields
 
