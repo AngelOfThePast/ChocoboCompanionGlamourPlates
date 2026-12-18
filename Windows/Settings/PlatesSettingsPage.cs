@@ -53,17 +53,17 @@ public sealed class PlatesSettingsPage : SettingsPage
         {
             ImGui.PushID(plate.Id.ToString());
 
-            var number = plate.Number;
+            var plateNumber = plate.Number;
             if (plate.Id == this.EditedPlateId)
             {
-                number = this.EditedNumber;
+                plateNumber = this.EditedNumber;
             }
 
             ImGui.SetNextItemWidth(NumberInputWidth * ImGuiHelpers.GlobalScale);
-            if (ImGui.InputInt("##number", ref number, 0))
+            if (ImGui.InputInt("##number", ref plateNumber, 0))
             {
                 this.EditedPlateId = plate.Id;
-                this.EditedNumber = number;
+                this.EditedNumber = plateNumber;
             }
 
             if (ImGui.IsItemDeactivated() &&

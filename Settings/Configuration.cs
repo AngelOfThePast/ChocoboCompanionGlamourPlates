@@ -43,15 +43,15 @@ public sealed class Configuration : IPluginConfiguration
         this.PluginInterface?.SavePluginConfig(this);
     }
 
-    public GlamourPlate AddPlate(Outfit pieces)
+    public GlamourPlate AddPlate(Outfit outfit)
     {
-        return this.AddPlate(pieces, GlamourPlate.DefaultNameFor(this.Plates.Count + 1));
+        return this.AddPlate(outfit, GlamourPlate.DefaultNameFor(this.Plates.Count + 1));
     }
 
-    public GlamourPlate AddPlate(Outfit pieces, string name)
+    public GlamourPlate AddPlate(Outfit outfit, string plate_name)
     {
-        var plate = new GlamourPlate { Number = this.Plates.Count + 1, Name = name };
-        plate.CopyPiecesFrom(pieces);
+        var plate = new GlamourPlate { Number = this.Plates.Count + 1, Name = plate_name };
+        plate.CopyPiecesFrom(outfit);
         this.Plates.Add(plate);
         this.Save();
         return plate;
@@ -76,26 +76,26 @@ public sealed class Configuration : IPluginConfiguration
         }
     }
 
-    public bool TryFindPlate(Guid id, [NotNullWhen(true)] out GlamourPlate? plate)
+    public bool TryFindPlate(Guid plate_id, [NotNullWhen(true)] out GlamourPlate? plate)
     {
-        plate = this.Plates.Find(p => p.Id == id);
+        plate = this.Plates.Find(p => p.Id == plate_id);
         return plate != null;
     }
 
-    private bool TryFindPlateNumbered(int number, [NotNullWhen(true)] out GlamourPlate? plate)
+    private bool TryFindPlateNumbered(int plate_number, [NotNullWhen(true)] out GlamourPlate? plate)
     {
-        plate = this.Plates.Find(p => p.Number == number);
+        plate = this.Plates.Find(p => p.Number == plate_number);
         return plate != null;
     }
 
     private void CloseNumberGaps()
     {
-        var number = 1;
+        var nextPlateNumber = 1;
         foreach (var plate in this.Plates.OrderBy(p => p.Number)
                                          .ToList())
         {
-            plate.ChangeNumber(number);
-            number++;
+            plate.ChangeNumber(nextPlateNumber);
+            nextPlateNumber++;
         }
     }
 

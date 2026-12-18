@@ -26,16 +26,13 @@ public sealed class LargeText : IDisposable
 
     #region Methods
 
-    public void Dispose()
-    {
-        this.Font.Dispose();
-    }
+    public void Dispose() => this.Font.Dispose();
 
-    public void Draw(string text)
+    public void Draw(string large_text)
     {
         using (this.Font.Push())
         {
-            ImGui.TextUnformatted(text);
+            ImGui.TextUnformatted(large_text);
         }
     }
 

@@ -29,9 +29,9 @@ public sealed class CenteredRows
         this.WidestRowSoFar = 0;
     }
 
-    public void StartRow(string id)
+    public void StartRow(string line_id)
     {
-        this.CurrentRow = ImGui.GetID(id);
+        this.CurrentRow = ImGui.GetID(line_id);
         var rowWidth = this.RowWidths.GetValueOrDefault(this.CurrentRow, this.WidestRow);
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Floor(MathF.Max(0, this.WidestRow - rowWidth) / 2));
         ImGui.BeginGroup();

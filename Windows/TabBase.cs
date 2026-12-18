@@ -6,7 +6,7 @@ using Dalamud.Interface.Utility;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public abstract class OutfitTab
+public abstract class TabBase
 {
     #region Fields
 
@@ -32,7 +32,7 @@ public abstract class OutfitTab
 
     #region Constructors
 
-    protected OutfitTab(PieceIcons icons, LargeText large_font)
+    protected TabBase(PieceIcons icons, LargeText large_font)
     {
         this.Icons = icons;
         this.LargeFont = large_font;
@@ -75,10 +75,7 @@ public abstract class OutfitTab
         return false;
     }
 
-    protected virtual void DrawName(Outfit outfit)
-    {
-        this.LargeFont.Draw(outfit.Name);
-    }
+    protected virtual void DrawName(Outfit outfit) => this.LargeFont.Draw(outfit.Name);
 
     protected virtual void DrawPieceLabel(Outfit outfit, BardingSlot slot)
     {

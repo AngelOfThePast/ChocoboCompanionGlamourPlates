@@ -45,14 +45,14 @@ public sealed class PieceIcons
     {
         var piece = outfit.PieceFor(slot);
         var icon = this.Catalog.IconOf(piece, slot);
-        var size = new Vector2(UnscaledIconSize * ImGuiHelpers.GlobalScale);
+        var iconSize = new Vector2(UnscaledIconSize * ImGuiHelpers.GlobalScale);
         if (icon != 0)
         {
-            ImGui.Image(this.TextureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty().Handle, size);
+            ImGui.Image(this.TextureProvider.GetFromGameIcon(new GameIconLookup(icon)).GetWrapOrEmpty().Handle, iconSize);
         }
         else
         {
-            ImGui.Dummy(size);
+            ImGui.Dummy(iconSize);
             ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), ImGui.GetColorU32(ImGuiCol.Border));
         }
 

@@ -7,7 +7,7 @@ using Dalamud.Interface.Colors;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class PlatesTab : OutfitTab
+public sealed class PlatesTab : TabBase
 {
     #region Fields
 

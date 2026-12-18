@@ -10,14 +10,14 @@ public sealed class MainWindow : Window
     private readonly GameWindow CompanionWindow;
     private readonly BardingList BardingListWindow;
     private readonly Configuration SavedSettings;
-    private readonly OutfitTab PlatesTab;
-    private readonly OutfitTab SetsTab;
+    private readonly TabBase PlatesTab;
+    private readonly TabBase SetsTab;
 
     #endregion
 
     #region Constructors
 
-    public MainWindow(GameWindow companion_window, BardingList barding_list_window, Configuration saved_settings, OutfitTab plates_tab, OutfitTab sets_tab) : base("Companion Glamour Plates", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse)
+    public MainWindow(GameWindow companion_window, BardingList barding_list_window, Configuration saved_settings, TabBase plates_tab, TabBase sets_tab) : base("Companion Glamour Plates", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse)
     {
         this.CompanionWindow = companion_window;
         this.BardingListWindow = barding_list_window;

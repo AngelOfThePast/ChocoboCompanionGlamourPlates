@@ -21,18 +21,18 @@ public sealed class GlamourPlate : Outfit
 
     #region Methods
 
-    public static string DefaultNameFor(int number)
+    public static string DefaultNameFor(int plate_number)
     {
-        return $"Chocobo Glamour Plate {number}";
+        return $"Chocobo Glamour Plate {plate_number}";
     }
 
-    public void ChangeNumber(int number)
+    public void ChangeNumber(int new_number)
     {
         var hasDefaultName = this.Name == DefaultNameFor(this.Number);
-        this.Number = number;
+        this.Number = new_number;
         if (hasDefaultName)
         {
-            this.Name = DefaultNameFor(number);
+            this.Name = DefaultNameFor(new_number);
         }
     }
 

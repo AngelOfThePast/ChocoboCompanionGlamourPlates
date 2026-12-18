@@ -38,10 +38,7 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     #region Methods
 
-    public void Dispose()
-    {
-        this.AgentLifecycle.UnregisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, this.OnCompanionWindowEvent);
-    }
+    public void Dispose() => this.AgentLifecycle.UnregisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, this.OnCompanionWindowEvent);
 
     public void PutOnPieceFrom(Outfit outfit, BardingSlot slot)
     {

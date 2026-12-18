@@ -6,11 +6,11 @@ public static class Tooltip
 {
     #region Methods
 
-    public static void ShowOnHover(string text)
+    public static void ShowOnHover(string tooltip_text)
     {
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
         {
-            ImGui.SetTooltip(text);
+            ImGui.SetTooltip(tooltip_text);
         }
     }
 

@@ -5,7 +5,7 @@ using Dalamud.Interface;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class SetsTab : OutfitTab
+public sealed class SetsTab : TabBase
 {
     #region Fields
 
@@ -57,10 +57,7 @@ public sealed class SetsTab : OutfitTab
         }
     }
 
-    protected override bool IsGreyedOut(Outfit outfit)
-    {
-        return this.Catalog.TryFindReasonNotWearable(outfit, out _);
-    }
+    protected override bool IsGreyedOut(Outfit outfit) => this.Catalog.TryFindReasonNotWearable(outfit, out _);
 
     protected override void DrawButtons(Outfit outfit)
     {

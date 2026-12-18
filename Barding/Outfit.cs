@@ -25,14 +25,14 @@ public class Outfit
         return this.Pieces[(int)slot];
     }
 
-    public bool HasSamePieces(Outfit other)
+    public bool HasSamePieces(Outfit other_outfit)
     {
-        return this.Pieces.SequenceEqual(other.Pieces);
+        return this.Pieces.SequenceEqual(other_outfit.Pieces);
     }
 
-    public void CopyPiecesFrom(Outfit other)
+    public void CopyPiecesFrom(Outfit other_outfit)
     {
-        this.Pieces = [.. other.Pieces];
+        this.Pieces = [.. other_outfit.Pieces];
     }
 
     #endregion

@@ -28,9 +28,9 @@ public sealed class SearchBox
 
     #region Methods
 
-    public void Draw(float width)
+    public void Draw(float box_width)
     {
-        ImGui.SetNextItemWidth(width);
+        ImGui.SetNextItemWidth(box_width);
         ImGui.InputTextWithHint("##search", this.Hint, ref this.Text, MaxLength);
     }
 

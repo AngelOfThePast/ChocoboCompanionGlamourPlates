@@ -58,10 +58,7 @@ public sealed class Plugin : IDalamudPlugin
         this.BardingListWindow.Dispose();
     }
 
-    private void OnSettingsCommand(string command, string arguments)
-    {
-        this.SettingsScreen.Toggle();
-    }
+    private void OnSettingsCommand(string command, string arguments) => this.SettingsScreen.Toggle();
 
     #endregion
 }

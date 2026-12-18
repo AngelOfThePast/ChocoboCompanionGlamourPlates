@@ -24,17 +24,17 @@ public static class Buttons
         Tooltip.ShowOnHover(tooltip);
     }
 
-    public static bool DrawText(string label, string tooltip, Vector2 size = default)
+    public static bool DrawText(string label, string tooltip, Vector2 button_size = default)
     {
-        var isClicked = ImGui.Button(label, size);
+        var isClicked = ImGui.Button(label, button_size);
         Tooltip.ShowOnHover(tooltip);
         return isClicked;
     }
 
-    public static void DrawDisabledText(string label, string tooltip, Vector2 size = default)
+    public static void DrawDisabledText(string label, string tooltip, Vector2 button_size = default)
     {
         ImGui.BeginDisabled();
-        ImGui.Button(label, size);
+        ImGui.Button(label, button_size);
         ImGui.EndDisabled();
         Tooltip.ShowOnHover(tooltip);
     }
