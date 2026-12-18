@@ -16,22 +16,22 @@ public static unsafe class Chocobo
     public static Outfit ReadWornBarding()
     {
         var worn = UIState.Instance()->Buddy.CompanionInfo.BuddyEquipRowIds;
-        return new Outfit { Pieces = [.. worn] };
+        return new Outfit { Bardings = [.. worn] };
     }
 
-    public static bool OwnsAllPieces(Outfit outfit)
+    public static bool OwnsAllBardings(Outfit outfit)
     {
-        return outfit.Pieces.All(p => Owns(p));
+        return outfit.Bardings.All(b => Owns(b));
     }
 
-    public static bool Owns(byte piece)
+    public static bool Owns(byte barding)
     {
-        if (piece == NoBarding)
+        if (barding == NoBarding)
         {
             return true;
         }
 
-        return UIState.Instance()->Buddy.CompanionInfo.IsBuddyEquipUnlocked(piece);
+        return UIState.Instance()->Buddy.CompanionInfo.IsBuddyEquipUnlocked(barding);
     }
 
     public static bool IsInGrandCompany(uint grand_company)

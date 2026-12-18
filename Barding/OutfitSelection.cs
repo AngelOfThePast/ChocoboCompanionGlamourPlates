@@ -28,7 +28,7 @@ public sealed class OutfitSelection
         outfit = this.SavedSettings.Plates.Find(this.IsCurrent);
         if (outfit == null)
         {
-            outfit = this.Catalog.FullSets.Find(this.IsCurrent);
+            outfit = this.Catalog.AllBardingSets.Find(this.IsCurrent);
         }
 
         return outfit != null;

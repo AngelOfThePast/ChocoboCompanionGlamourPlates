@@ -31,7 +31,7 @@ public sealed class PlatesTab : TabBase
 
     #region Constructors
 
-    public PlatesTab(Configuration saved_settings, SettingsWindow settings_screen, OutfitSelection selection, BardingCatalog catalog, PieceIcons icons, LargeText large_font) : base(icons, large_font)
+    public PlatesTab(Configuration saved_settings, SettingsWindow settings_screen, OutfitSelection selection, BardingCatalog catalog, BardingIcons icons, LargeText large_font) : base(icons, large_font)
     {
         this.SavedSettings = saved_settings;
         this.SettingsScreen = settings_screen;
@@ -91,23 +91,23 @@ public sealed class PlatesTab : TabBase
         }
     }
 
-    protected override void DrawPieceLabel(Outfit outfit, BardingSlot slot)
+    protected override void DrawBardingLabel(Outfit outfit, BardingSlot slot)
     {
         if (!this.Selection.IsCurrent(outfit))
         {
-            base.DrawPieceLabel(outfit, slot);
+            base.DrawBardingLabel(outfit, slot);
         }
         else
         {
-            var piece = outfit.PieceFor(slot);
-            if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
+            var barding = outfit.BardingFor(slot);
+            if (barding == Chocobo.ReadWornBarding().BardingFor(slot))
             {
                 ImGui.TextColored(ImGuiColors.HealerGreen, slot.ToString());
             }
             else
             {
                 ImGui.TextColored(ImGuiColors.DalamudRed, slot.ToString());
-                if (this.Catalog.TryFindReasonNotWearable(piece, out var reasonNotWearable))
+                if (this.Catalog.TryFindReasonNotWearable(barding, out var reasonNotWearable))
                 {
                     Tooltip.ShowOnHover(reasonNotWearable);
                 }
@@ -129,13 +129,13 @@ public sealed class PlatesTab : TabBase
 
             ImGui.SameLine();
             var worn = Chocobo.ReadWornBarding();
-            if (plate.HasSamePieces(worn))
+            if (plate.HasSameBardings(worn))
             {
                 Buttons.DrawDisabledIcon(FontAwesomeIcon.SyncAlt, "Matches what your chocobo is wearing");
             }
             else if (Buttons.DrawIcon(FontAwesomeIcon.SyncAlt, "Update this plate to what your chocobo is wearing"))
             {
-                plate.CopyPiecesFrom(worn);
+                plate.CopyBardingsFrom(worn);
                 this.SavedSettings.Save();
             }
 

@@ -21,9 +21,9 @@ public sealed class Configuration : IPluginConfiguration
     public List<GlamourPlate> Plates { get; set; } = [];
     public Guid? SelectedOutfitId { get; set; }
     public PlateSortOrder PlateOrder { get; set; }
-    public SetSortOrder SetOrder { get; set; }
-    public bool HideDisabledSets { get; set; }
-    public List<Guid> HiddenSetIds { get; set; } = [];
+    public BardingSetSortOrder BardingSetOrder { get; set; }
+    public bool HideDisabledBardingSets { get; set; }
+    public List<Guid> HiddenBardingSetIds { get; set; } = [];
 
     #endregion
 
@@ -51,7 +51,7 @@ public sealed class Configuration : IPluginConfiguration
     public GlamourPlate AddPlate(Outfit outfit, string plate_name)
     {
         var plate = new GlamourPlate { Number = this.Plates.Count + 1, Name = plate_name };
-        plate.CopyPiecesFrom(outfit);
+        plate.CopyBardingsFrom(outfit);
         this.Plates.Add(plate);
         this.Save();
         return plate;

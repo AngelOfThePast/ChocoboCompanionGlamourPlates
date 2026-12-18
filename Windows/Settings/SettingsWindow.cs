@@ -13,7 +13,7 @@ public sealed class SettingsWindow : Window
     private static readonly Vector2 PageSize = new(380, 420);
 
     private readonly SettingsPageBase PlatesPage;
-    private readonly SettingsPageBase SetsPage;
+    private readonly SettingsPageBase BardingSetsPage;
     private SettingsPageBase OpenPage;
 
     #endregion
@@ -23,7 +23,7 @@ public sealed class SettingsWindow : Window
     public SettingsWindow(Configuration saved_settings, BardingCatalog catalog) : base("Chocobo Glamour Plate Settings", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoCollapse)
     {
         this.PlatesPage = new PlatesSettingsPage(saved_settings);
-        this.SetsPage = new SetsSettingsPage(saved_settings, catalog);
+        this.BardingSetsPage = new BardingSetsSettingsPage(saved_settings, catalog);
         this.OpenPage = this.PlatesPage;
     }
 
@@ -37,9 +37,9 @@ public sealed class SettingsWindow : Window
         this.IsOpen = true;
     }
 
-    public void OpenSets()
+    public void OpenBardingSets()
     {
-        this.OpenPage = this.SetsPage;
+        this.OpenPage = this.BardingSetsPage;
         this.IsOpen = true;
     }
 
@@ -47,7 +47,7 @@ public sealed class SettingsWindow : Window
     {
         if (ImGui.BeginChild("sidebar", SidebarSize * ImGuiHelpers.GlobalScale, true))
         {
-            foreach (var page in new[] { this.PlatesPage, this.SetsPage })
+            foreach (var page in new[] { this.PlatesPage, this.BardingSetsPage })
             {
                 if (ImGui.Selectable(page.Title, page == this.OpenPage))
                 {

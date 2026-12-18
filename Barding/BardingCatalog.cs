@@ -12,13 +12,13 @@ public sealed class BardingCatalog
 {
     #region Fields
 
-    private readonly ExcelSheet<BuddyEquip> Bardings;
+    private readonly ExcelSheet<BuddyEquip> BuddyEquipSheet;
 
     #endregion
 
     #region Properties
 
-    public List<Barding> FullSets { get; } = [];
+    public List<BardingSet> AllBardingSets { get; } = [];
 
     #endregion
 
@@ -26,20 +26,21 @@ public sealed class BardingCatalog
 
     public BardingCatalog(IDataManager data_manager)
     {
-        this.Bardings = data_manager.GetExcelSheet<BuddyEquip>();
-        foreach (var barding in this.Bardings.Where(b => b.RowId != Chocobo.NoBarding &&
-                                                         b.RowId <= byte.MaxValue &&
-                                                         !b.Name.IsEmpty)
-                                             .OrderBy(b => b.Order))
+        this.BuddyEquipSheet = data_manager.GetExcelSheet<BuddyEquip>();
+        foreach (var buddyEquip in this.BuddyEquipSheet.Where(b => b.RowId != Chocobo.NoBarding &&
+                                                                   b.RowId <= byte.MaxValue &&
+                                                                   !b.Name.IsEmpty)
+                                                       .OrderBy(b => b.Order))
         {
-            var bardingId = (byte)barding.RowId;
-            var fullSet = new Barding(bardingId, barding.Name.ExtractText());
-            foreach (var slot in Enum.GetValues<BardingSlot>().Where(s => this.IconOf(bardingId, s) != 0))
+            var bardingSetId = (byte)buddyEquip.RowId;
+            var bardingSet = new BardingSet(bardingSetId, buddyEquip.Name.ExtractText());
+            foreach (var slot in Enum.GetValues<BardingSlot>().Where(s => this.IconOf(bardingSetId, s) != 0))
             {
-                fullSet.Pieces[(int)slot] = bardingId;
+                // The game numbers each barding with the number of the barding set it belongs to.
+                bardingSet.Bardings[(int)slot] = bardingSetId;
             }
 
-            this.FullSets.Add(fullSet);
+            this.AllBardingSets.Add(bardingSet);
         }
     }
 
@@ -47,31 +48,31 @@ public sealed class BardingCatalog
 
     #region Methods
 
-    public IEnumerable<Barding> GetOwnedSets(SetSortOrder sort_order)
+    public IEnumerable<BardingSet> GetOwnedBardingSets(BardingSetSortOrder sort_order)
     {
-        var ownedSets = this.FullSets.Where(s => Chocobo.OwnsAllPieces(s));
-        if (sort_order == SetSortOrder.Alphabetical)
+        var ownedBardingSets = this.AllBardingSets.Where(s => Chocobo.OwnsAllBardings(s));
+        if (sort_order == BardingSetSortOrder.Alphabetical)
         {
-            return ownedSets.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase);
+            return ownedBardingSets.OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase);
         }
 
-        return ownedSets;
+        return ownedBardingSets;
     }
 
     public string NameOf(byte barding_id)
     {
-        if (!this.Bardings.TryGetRow(barding_id, out var barding) ||
-            barding.Name.IsEmpty)
+        if (!this.BuddyEquipSheet.TryGetRow(barding_id, out var buddyEquip) ||
+            buddyEquip.Name.IsEmpty)
         {
             return "None";
         }
 
-        return barding.Name.ExtractText();
+        return buddyEquip.Name.ExtractText();
     }
 
     public uint IconOf(byte barding_id, BardingSlot slot)
     {
-        if (!this.Bardings.TryGetRow(barding_id, out var barding))
+        if (!this.BuddyEquipSheet.TryGetRow(barding_id, out var buddyEquip))
         {
             return 0;
         }
@@ -79,11 +80,11 @@ public sealed class BardingCatalog
         switch (slot)
         {
             case BardingSlot.Head:
-                return barding.IconHead;
+                return buddyEquip.IconHead;
             case BardingSlot.Body:
-                return barding.IconBody;
+                return buddyEquip.IconBody;
             case BardingSlot.Legs:
-                return barding.IconLegs;
+                return buddyEquip.IconLegs;
             default:
                 throw new ArgumentOutOfRangeException(nameof(slot));
         }
@@ -93,7 +94,7 @@ public sealed class BardingCatalog
     {
         foreach (var slot in Enum.GetValues<BardingSlot>())
         {
-            if (this.TryFindReasonNotWearable(outfit.PieceFor(slot), out reason))
+            if (this.TryFindReasonNotWearable(outfit.BardingFor(slot), out reason))
             {
                 return true;
             }
@@ -110,9 +111,9 @@ public sealed class BardingCatalog
         {
             reason = $"This character doesn't own {this.NameOf(barding_id)}";
         }
-        else if (this.Bardings.TryGetRow(barding_id, out var barding))
+        else if (this.BuddyEquipSheet.TryGetRow(barding_id, out var buddyEquip))
         {
-            var grandCompany = barding.GrandCompany;
+            var grandCompany = buddyEquip.GrandCompany;
             if (grandCompany.RowId != 0 &&
                 !Chocobo.IsInGrandCompany(grandCompany.RowId))
             {

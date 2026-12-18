@@ -40,25 +40,25 @@ public sealed unsafe class BardingList : GameWindow, IDisposable
 
     public void Dispose() => this.AgentLifecycle.UnregisterListener(AgentEvent.PreReceiveEvent, AgentId.Buddy, this.OnCompanionWindowEvent);
 
-    public void PutOnPieceFrom(Outfit outfit, BardingSlot slot)
+    public void PutOnBardingFrom(Outfit outfit, BardingSlot slot)
     {
         if (this.IsOpen)
         {
-            var wornPiece = Chocobo.ReadWornBarding().PieceFor(slot);
-            var piece = outfit.PieceFor(slot);
-            if (piece != wornPiece)
+            var wornBarding = Chocobo.ReadWornBarding().BardingFor(slot);
+            var barding = outfit.BardingFor(slot);
+            if (barding != wornBarding)
             {
-                var pieceToPick = piece;
-                if (piece == Chocobo.NoBarding)
+                var bardingToPick = barding;
+                if (barding == Chocobo.NoBarding)
                 {
-                    // The game takes a piece off when the piece being worn is picked again.
-                    pieceToPick = wornPiece;
+                    // The game takes a barding off when the barding being worn is picked again.
+                    bardingToPick = wornBarding;
                 }
 
                 var values = stackalloc AtkValue[PickBardingValueCount];
                 values[0].SetInt(PickBardingEvent);
                 values[1].SetInt((int)slot);
-                values[2].SetInt(pieceToPick);
+                values[2].SetInt(bardingToPick);
                 ((AtkUnitBase*)this.Addon.Address)->FireCallback(PickBardingValueCount, values, true);
             }
         }

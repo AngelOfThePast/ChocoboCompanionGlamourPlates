@@ -56,7 +56,7 @@ public sealed class ApplyButton : Window
         var buttonSize = Vector2.Max(this.BardingListWindow.Size * SizeInList, ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2);
         if (!this.Selection.TryFindCurrent(out var outfit))
         {
-            Buttons.DrawDisabledText(Label, "Choose a plate or set with Apply Glamour in the Companion window first", buttonSize);
+            Buttons.DrawDisabledText(Label, "Choose a plate or barding set with Apply Glamour in the Companion window first", buttonSize);
         }
         else if (!this.BardingListWindow.TryGetOpenSlot(out var slot))
         {
@@ -64,18 +64,18 @@ public sealed class ApplyButton : Window
         }
         else
         {
-            var piece = outfit.PieceFor(slot);
-            if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
+            var barding = outfit.BardingFor(slot);
+            if (barding == Chocobo.ReadWornBarding().BardingFor(slot))
             {
-                Buttons.DrawDisabledText(Label, $"Already wearing the piece from {outfit.Name}", buttonSize);
+                Buttons.DrawDisabledText(Label, $"Already wearing the barding from {outfit.Name}", buttonSize);
             }
-            else if (this.Catalog.TryFindReasonNotWearable(piece, out var reasonNotWearable))
+            else if (this.Catalog.TryFindReasonNotWearable(barding, out var reasonNotWearable))
             {
                 Buttons.DrawDisabledText(Label, reasonNotWearable, buttonSize);
             }
-            else if (Buttons.DrawText(Label, $"{outfit.Name}: {this.Catalog.NameOf(piece)}", buttonSize))
+            else if (Buttons.DrawText(Label, $"{outfit.Name}: {this.Catalog.NameOf(barding)}", buttonSize))
             {
-                this.BardingListWindow.PutOnPieceFrom(outfit, slot);
+                this.BardingListWindow.PutOnBardingFrom(outfit, slot);
             }
         }
     }

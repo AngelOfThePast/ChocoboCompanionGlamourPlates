@@ -13,7 +13,7 @@ public abstract class TabBase
     protected const string SelectLabel = "Apply Glamour";
 
     private readonly ScrollArea ScrollingList = new();
-    private readonly PieceIcons Icons;
+    private readonly BardingIcons Icons;
     private readonly LargeText LargeFont;
 
     #endregion
@@ -32,7 +32,7 @@ public abstract class TabBase
 
     #region Constructors
 
-    protected TabBase(PieceIcons icons, LargeText large_font)
+    protected TabBase(BardingIcons icons, LargeText large_font)
     {
         this.Icons = icons;
         this.LargeFont = large_font;
@@ -77,7 +77,7 @@ public abstract class TabBase
 
     protected virtual void DrawName(Outfit outfit) => this.LargeFont.Draw(outfit.Name);
 
-    protected virtual void DrawPieceLabel(Outfit outfit, BardingSlot slot)
+    protected virtual void DrawBardingLabel(Outfit outfit, BardingSlot slot)
     {
         ImGui.TextUnformatted(slot.ToString());
     }
@@ -116,12 +116,12 @@ public abstract class TabBase
             this.DrawName(outfit);
             this.RowCentering.EndRow();
 
-            this.RowCentering.StartRow("pieces");
+            this.RowCentering.StartRow("bardings");
             foreach (var slot in Enum.GetValues<BardingSlot>())
             {
-                this.Icons.StartPiece(slot);
-                this.DrawPieceLabel(outfit, slot);
-                this.Icons.EndPieceWithIcon(outfit, slot);
+                this.Icons.StartBarding(slot);
+                this.DrawBardingLabel(outfit, slot);
+                this.Icons.EndBardingWithIcon(outfit, slot);
             }
 
             this.RowCentering.EndRow();

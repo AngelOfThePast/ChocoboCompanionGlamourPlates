@@ -33,8 +33,8 @@ public sealed class Plugin : IDalamudPlugin
         this.BardingListWindow = new BardingList(game_gui, agent_lifecycle);
         this.SettingsScreen = new SettingsWindow(savedSettings, catalog);
         this.LargeFont = new LargeText(plugin_interface);
-        var icons = new PieceIcons(catalog, texture_provider);
-        this.Windows.AddWindow(new MainWindow(new GameWindow(game_gui, "Buddy"), this.BardingListWindow, savedSettings, new PlatesTab(savedSettings, this.SettingsScreen, selection, catalog, icons, this.LargeFont), new SetsTab(savedSettings, this.SettingsScreen, selection, catalog, icons, this.LargeFont)));
+        var icons = new BardingIcons(catalog, texture_provider);
+        this.Windows.AddWindow(new MainWindow(new GameWindow(game_gui, "Buddy"), this.BardingListWindow, savedSettings, new PlatesTab(savedSettings, this.SettingsScreen, selection, catalog, icons, this.LargeFont), new BardingSetsTab(savedSettings, this.SettingsScreen, selection, catalog, icons, this.LargeFont)));
         this.Windows.AddWindow(this.SettingsScreen);
         this.Windows.AddWindow(new ApplyButton(this.BardingListWindow, selection, catalog));
         plugin_interface.UiBuilder.Draw += this.Windows.Draw;

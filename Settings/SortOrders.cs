@@ -1,6 +1,6 @@
 namespace ChocoboCompanionGlamourPlates;
 
-public enum SetSortOrder
+public enum BardingSetSortOrder
 {
     Standard,
     Alphabetical,

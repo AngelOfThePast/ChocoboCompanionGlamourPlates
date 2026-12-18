@@ -12,27 +12,27 @@ public class Outfit
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
 
-    // Replace keeps loading a saved outfit from adding its pieces after the three empty ones.
+    // Replace keeps loading a saved outfit from adding its bardings after the three empty ones.
     [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
-    public List<byte> Pieces { get; set; } = [Chocobo.NoBarding, Chocobo.NoBarding, Chocobo.NoBarding];
+    public List<byte> Bardings { get; set; } = [Chocobo.NoBarding, Chocobo.NoBarding, Chocobo.NoBarding];
 
     #endregion
 
     #region Methods
 
-    public byte PieceFor(BardingSlot slot)
+    public byte BardingFor(BardingSlot slot)
     {
-        return this.Pieces[(int)slot];
+        return this.Bardings[(int)slot];
     }
 
-    public bool HasSamePieces(Outfit other_outfit)
+    public bool HasSameBardings(Outfit other_outfit)
     {
-        return this.Pieces.SequenceEqual(other_outfit.Pieces);
+        return this.Bardings.SequenceEqual(other_outfit.Bardings);
     }
 
-    public void CopyPiecesFrom(Outfit other_outfit)
+    public void CopyBardingsFrom(Outfit other_outfit)
     {
-        this.Pieces = [.. other_outfit.Pieces];
+        this.Bardings = [.. other_outfit.Bardings];
     }
 
     #endregion
