@@ -43,8 +43,8 @@ public sealed class PieceIcons
 
     public void EndPieceWithIcon(Outfit outfit, BardingSlot slot)
     {
-        var barding = outfit.PieceFor(slot);
-        var icon = this.Catalog.IconOf(barding, slot);
+        var piece = outfit.PieceFor(slot);
+        var icon = this.Catalog.IconOf(piece, slot);
         var size = new Vector2(UnscaledIconSize * ImGuiHelpers.GlobalScale);
         if (icon != 0)
         {
@@ -56,7 +56,7 @@ public sealed class PieceIcons
             ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(), ImGui.GetColorU32(ImGuiCol.Border));
         }
 
-        Tooltip.ShowOnHover(this.Catalog.NameOf(barding));
+        Tooltip.ShowOnHover(this.Catalog.NameOf(piece));
         ImGui.EndGroup();
     }
 

@@ -29,7 +29,7 @@ public sealed class Plugin : IDalamudPlugin
         this.CommandManager = command_manager;
         var savedSettings = Configuration.Load(plugin_interface);
         var catalog = new BardingCatalog(data_manager);
-        var selection = new GlamourSelection(savedSettings, catalog);
+        var selection = new OutfitSelection(savedSettings, catalog);
         this.BardingListWindow = new BardingList(game_gui, agent_lifecycle);
         this.SettingsScreen = new SettingsWindow(savedSettings, catalog);
         this.LargeFont = new LargeText(plugin_interface);

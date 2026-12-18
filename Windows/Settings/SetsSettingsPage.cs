@@ -55,19 +55,19 @@ public sealed class SetsSettingsPage : SettingsPage
         this.Search.Draw(SearchBox.FullWidth);
         if (ImGui.BeginChild("sets"))
         {
-            foreach (var bardingSet in this.Catalog.GetOwnedSets(this.SavedSettings.SetOrder)
+            foreach (var barding in this.Catalog.GetOwnedSets(this.SavedSettings.SetOrder)
                                                    .Where(s => this.Search.Matches(s)))
             {
-                var isHidden = this.SavedSettings.HiddenSetIds.Contains(bardingSet.Id);
-                if (ImGui.Checkbox($"{bardingSet.Name}##{bardingSet.Id}", ref isHidden))
+                var isHidden = this.SavedSettings.HiddenSetIds.Contains(barding.Id);
+                if (ImGui.Checkbox($"{barding.Name}##{barding.Id}", ref isHidden))
                 {
                     if (isHidden)
                     {
-                        this.SavedSettings.HiddenSetIds.Add(bardingSet.Id);
+                        this.SavedSettings.HiddenSetIds.Add(barding.Id);
                     }
                     else
                     {
-                        this.SavedSettings.HiddenSetIds.Remove(bardingSet.Id);
+                        this.SavedSettings.HiddenSetIds.Remove(barding.Id);
                     }
 
                     this.SavedSettings.Save();

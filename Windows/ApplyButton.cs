@@ -13,14 +13,14 @@ public sealed class ApplyButton : Window
     private static readonly Vector2 SizeInList = new(0.365f, 0.045f);
 
     private readonly BardingList BardingListWindow;
-    private readonly GlamourSelection Selection;
+    private readonly OutfitSelection Selection;
     private readonly BardingCatalog Catalog;
 
     #endregion
 
     #region Constructors
 
-    public ApplyButton(BardingList barding_list_window, GlamourSelection selection, BardingCatalog catalog) : base("##ApplyGlamourBarding", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoFocusOnAppearing)
+    public ApplyButton(BardingList barding_list_window, OutfitSelection selection, BardingCatalog catalog) : base("##ApplyGlamourBarding", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoFocusOnAppearing)
     {
         this.BardingListWindow = barding_list_window;
         this.Selection = selection;
@@ -54,7 +54,7 @@ public sealed class ApplyButton : Window
     public override void Draw()
     {
         var buttonSize = Vector2.Max(this.BardingListWindow.Size * SizeInList, ImGui.CalcTextSize(Label) + ImGui.GetStyle().FramePadding * 2);
-        if (!this.Selection.TryFindCurrent(out var glamour))
+        if (!this.Selection.TryFindCurrent(out var outfit))
         {
             Buttons.DrawDisabledText(Label, "Choose a plate or set with Apply Glamour in the Companion window first", buttonSize);
         }
@@ -64,18 +64,18 @@ public sealed class ApplyButton : Window
         }
         else
         {
-            var piece = glamour.PieceFor(slot);
+            var piece = outfit.PieceFor(slot);
             if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
             {
-                Buttons.DrawDisabledText(Label, $"Already wearing the piece from {glamour.Name}", buttonSize);
+                Buttons.DrawDisabledText(Label, $"Already wearing the piece from {outfit.Name}", buttonSize);
             }
             else if (this.Catalog.TryFindReasonNotWearable(piece, out var reasonNotWearable))
             {
                 Buttons.DrawDisabledText(Label, reasonNotWearable, buttonSize);
             }
-            else if (Buttons.DrawText(Label, $"{glamour.Name}: {this.Catalog.NameOf(piece)}", buttonSize))
+            else if (Buttons.DrawText(Label, $"{outfit.Name}: {this.Catalog.NameOf(piece)}", buttonSize))
             {
-                this.BardingListWindow.PutOnPieceFrom(glamour, slot);
+                this.BardingListWindow.PutOnPieceFrom(outfit, slot);
             }
         }
     }

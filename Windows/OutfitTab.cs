@@ -6,7 +6,7 @@ using Dalamud.Interface.Utility;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public abstract class GlamourTab
+public abstract class OutfitTab
 {
     #region Fields
 
@@ -32,7 +32,7 @@ public abstract class GlamourTab
 
     #region Constructors
 
-    protected GlamourTab(PieceIcons icons, LargeText large_font)
+    protected OutfitTab(PieceIcons icons, LargeText large_font)
     {
         this.Icons = icons;
         this.LargeFont = large_font;
@@ -56,7 +56,7 @@ public abstract class GlamourTab
 
             if (this.ScrollingList.Start(this.RowCentering.WidestRow))
             {
-                this.DrawGlamours();
+                this.DrawOutfits();
             }
 
             this.ScrollingList.End();
@@ -64,36 +64,36 @@ public abstract class GlamourTab
         }
     }
 
-    protected abstract IReadOnlyList<Glamour> FindGlamours();
+    protected abstract IReadOnlyList<Outfit> FindOutfits();
 
     protected abstract void DrawToolbarButtons();
 
-    protected abstract void DrawButtons(Glamour glamour);
+    protected abstract void DrawButtons(Outfit outfit);
 
-    protected virtual bool IsGreyedOut(Glamour glamour)
+    protected virtual bool IsGreyedOut(Outfit outfit)
     {
         return false;
     }
 
-    protected virtual void DrawName(Glamour glamour)
+    protected virtual void DrawName(Outfit outfit)
     {
-        this.LargeFont.Draw(glamour.Name);
+        this.LargeFont.Draw(outfit.Name);
     }
 
-    protected virtual void DrawPieceLabel(Glamour glamour, BardingSlot slot)
+    protected virtual void DrawPieceLabel(Outfit outfit, BardingSlot slot)
     {
         ImGui.TextUnformatted(slot.ToString());
     }
 
-    private void DrawGlamours()
+    private void DrawOutfits()
     {
-        var glamours = this.FindGlamours();
-        var matchingGlamours = glamours.Where(this.Search.Matches)
+        var outfits = this.FindOutfits();
+        var matchingOutfits = outfits.Where(this.Search.Matches)
                                        .ToList();
-        if (matchingGlamours.Count == 0)
+        if (matchingOutfits.Count == 0)
         {
             var message = "Nothing matches your search.";
-            if (glamours.Count == 0)
+            if (outfits.Count == 0)
             {
                 message = this.EmptyMessage;
             }
@@ -104,33 +104,33 @@ public abstract class GlamourTab
             return;
         }
 
-        foreach (var glamour in matchingGlamours)
+        foreach (var outfit in matchingOutfits)
         {
-            if (glamour != matchingGlamours[0])
+            if (outfit != matchingOutfits[0])
             {
                 ImGui.Separator();
             }
 
-            ImGui.PushID(glamour.Id.ToString());
+            ImGui.PushID(outfit.Id.ToString());
             ImGui.Spacing();
-            ImGui.BeginDisabled(this.IsGreyedOut(glamour));
+            ImGui.BeginDisabled(this.IsGreyedOut(outfit));
 
             this.RowCentering.StartRow("name");
-            this.DrawName(glamour);
+            this.DrawName(outfit);
             this.RowCentering.EndRow();
 
             this.RowCentering.StartRow("pieces");
             foreach (var slot in Enum.GetValues<BardingSlot>())
             {
                 this.Icons.StartPiece(slot);
-                this.DrawPieceLabel(glamour, slot);
-                this.Icons.EndPieceWithIcon(glamour, slot);
+                this.DrawPieceLabel(outfit, slot);
+                this.Icons.EndPieceWithIcon(outfit, slot);
             }
 
             this.RowCentering.EndRow();
 
             ImGui.EndDisabled();
-            this.DrawButtons(glamour);
+            this.DrawButtons(outfit);
             ImGui.Spacing();
             ImGui.PopID();
         }

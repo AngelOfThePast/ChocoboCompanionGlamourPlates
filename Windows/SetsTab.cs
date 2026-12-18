@@ -5,13 +5,13 @@ using Dalamud.Interface;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class SetsTab : GlamourTab
+public sealed class SetsTab : OutfitTab
 {
     #region Fields
 
     private readonly Configuration SavedSettings;
     private readonly SettingsWindow SettingsScreen;
-    private readonly GlamourSelection Selection;
+    private readonly OutfitSelection Selection;
     private readonly BardingCatalog Catalog;
 
     #endregion
@@ -28,7 +28,7 @@ public sealed class SetsTab : GlamourTab
 
     #region Constructors
 
-    public SetsTab(Configuration saved_settings, SettingsWindow settings_screen, GlamourSelection selection, BardingCatalog catalog, PieceIcons icons, LargeText large_font) : base(icons, large_font)
+    public SetsTab(Configuration saved_settings, SettingsWindow settings_screen, OutfitSelection selection, BardingCatalog catalog, PieceIcons icons, LargeText large_font) : base(icons, large_font)
     {
         this.SavedSettings = saved_settings;
         this.SettingsScreen = settings_screen;
@@ -40,13 +40,13 @@ public sealed class SetsTab : GlamourTab
 
     #region Methods
 
-    protected override IReadOnlyList<Glamour> FindGlamours()
+    protected override IReadOnlyList<Outfit> FindOutfits()
     {
         return this.Catalog.GetOwnedSets(this.SavedSettings.SetOrder)
                            .Where(s => !this.SavedSettings.HiddenSetIds.Contains(s.Id) &&
                                        (!this.SavedSettings.HideDisabledSets ||
                                         !this.IsGreyedOut(s)))
-                           .ToList<Glamour>();
+                           .ToList<Outfit>();
     }
 
     protected override void DrawToolbarButtons()
@@ -57,38 +57,38 @@ public sealed class SetsTab : GlamourTab
         }
     }
 
-    protected override bool IsGreyedOut(Glamour glamour)
+    protected override bool IsGreyedOut(Outfit outfit)
     {
-        return this.Catalog.TryFindReasonNotWearable(glamour, out _);
+        return this.Catalog.TryFindReasonNotWearable(outfit, out _);
     }
 
-    protected override void DrawButtons(Glamour glamour)
+    protected override void DrawButtons(Outfit outfit)
     {
         this.RowCentering.StartRow("buttons");
 
-        if (this.Selection.IsCurrent(glamour))
+        if (this.Selection.IsCurrent(outfit))
         {
             Buttons.DrawDisabledText(SelectLabel, "Already chosen, at the top of Glamour Plates");
         }
-        else if (this.Catalog.TryFindReasonNotWearable(glamour, out var reasonNotWearable))
+        else if (this.Catalog.TryFindReasonNotWearable(outfit, out var reasonNotWearable))
         {
             Buttons.DrawDisabledText(SelectLabel, reasonNotWearable);
         }
         else if (Buttons.DrawText(SelectLabel, "Use this set and show it at the top of Glamour Plates"))
         {
-            this.Selection.Select(glamour);
+            this.Selection.Select(outfit);
         }
 
         ImGui.SameLine();
-        if (this.SavedSettings.Plates.Exists(p => p.Name == glamour.Name &&
-                                                  p.HasSamePieces(glamour)))
+        if (this.SavedSettings.Plates.Exists(p => p.Name == outfit.Name &&
+                                                  p.HasSamePieces(outfit)))
         {
             Buttons.DrawDisabledIcon(FontAwesomeIcon.Plus, "Already in your glamour plates");
         }
         else if (Buttons.DrawIcon(FontAwesomeIcon.Plus, "Add this set to your glamour plates"))
         {
-            var newPlate = this.SavedSettings.AddPlate(glamour, glamour.Name);
-            if (this.Selection.IsCurrent(glamour))
+            var newPlate = this.SavedSettings.AddPlate(outfit, outfit.Name);
+            if (this.Selection.IsCurrent(outfit))
             {
                 this.Selection.Select(newPlate);
             }

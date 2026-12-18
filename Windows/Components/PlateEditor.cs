@@ -29,9 +29,9 @@ public sealed class PlateEditor
 
     #region Methods
 
-    public bool IsRenaming(Glamour glamour)
+    public bool IsRenaming(Outfit outfit)
     {
-        return glamour == this.RenamingPlate;
+        return outfit == this.RenamingPlate;
     }
 
     public void DrawNameInput()

@@ -2,7 +2,7 @@ using System;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class GlamourPlate : Glamour
+public sealed class GlamourPlate : Outfit
 {
     #region Properties
 

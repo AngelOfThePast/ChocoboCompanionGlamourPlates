@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
@@ -7,6 +8,9 @@ namespace ChocoboCompanionGlamourPlates;
 public class Outfit
 {
     #region Properties
+
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
 
     // Replace keeps loading a saved outfit from adding its pieces after the three empty ones.
     [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]

@@ -24,14 +24,14 @@ public static unsafe class Chocobo
         return outfit.Pieces.All(p => Owns(p));
     }
 
-    public static bool Owns(byte barding)
+    public static bool Owns(byte piece)
     {
-        if (barding == NoBarding)
+        if (piece == NoBarding)
         {
             return true;
         }
 
-        return UIState.Instance()->Buddy.CompanionInfo.IsBuddyEquipUnlocked(barding);
+        return UIState.Instance()->Buddy.CompanionInfo.IsBuddyEquipUnlocked(piece);
     }
 
     public static bool IsInGrandCompany(uint grand_company)

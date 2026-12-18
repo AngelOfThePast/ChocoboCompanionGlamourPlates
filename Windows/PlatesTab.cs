@@ -7,13 +7,13 @@ using Dalamud.Interface.Colors;
 
 namespace ChocoboCompanionGlamourPlates;
 
-public sealed class PlatesTab : GlamourTab
+public sealed class PlatesTab : OutfitTab
 {
     #region Fields
 
     private readonly Configuration SavedSettings;
     private readonly SettingsWindow SettingsScreen;
-    private readonly GlamourSelection Selection;
+    private readonly OutfitSelection Selection;
     private readonly BardingCatalog Catalog;
     private readonly PlateEditor Editor;
 
@@ -31,7 +31,7 @@ public sealed class PlatesTab : GlamourTab
 
     #region Constructors
 
-    public PlatesTab(Configuration saved_settings, SettingsWindow settings_screen, GlamourSelection selection, BardingCatalog catalog, PieceIcons icons, LargeText large_font) : base(icons, large_font)
+    public PlatesTab(Configuration saved_settings, SettingsWindow settings_screen, OutfitSelection selection, BardingCatalog catalog, PieceIcons icons, LargeText large_font) : base(icons, large_font)
     {
         this.SavedSettings = saved_settings;
         this.SettingsScreen = settings_screen;
@@ -44,24 +44,24 @@ public sealed class PlatesTab : GlamourTab
 
     #region Methods
 
-    protected override IReadOnlyList<Glamour> FindGlamours()
+    protected override IReadOnlyList<Outfit> FindOutfits()
     {
-        var glamours = new List<Glamour>();
+        var outfits = new List<Outfit>();
         if (this.Selection.TryFindCurrent(out var current))
         {
-            glamours.Add(current);
+            outfits.Add(current);
         }
 
         var otherPlates = this.SavedSettings.Plates.Where(p => !this.Selection.IsCurrent(p));
         if (this.SavedSettings.PlateOrder == PlateSortOrder.Alphabetical)
         {
-            glamours.AddRange(otherPlates.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase));
+            outfits.AddRange(otherPlates.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase));
         }
         else
         {
-            glamours.AddRange(otherPlates.OrderBy(p => p.Number));
+            outfits.AddRange(otherPlates.OrderBy(p => p.Number));
         }
-        return glamours;
+        return outfits;
     }
 
     protected override void DrawToolbarButtons()
@@ -79,27 +79,27 @@ public sealed class PlatesTab : GlamourTab
         }
     }
 
-    protected override void DrawName(Glamour glamour)
+    protected override void DrawName(Outfit outfit)
     {
-        if (this.Editor.IsRenaming(glamour))
+        if (this.Editor.IsRenaming(outfit))
         {
             this.Editor.DrawNameInput();
         }
         else
         {
-            base.DrawName(glamour);
+            base.DrawName(outfit);
         }
     }
 
-    protected override void DrawPieceLabel(Glamour glamour, BardingSlot slot)
+    protected override void DrawPieceLabel(Outfit outfit, BardingSlot slot)
     {
-        if (!this.Selection.IsCurrent(glamour))
+        if (!this.Selection.IsCurrent(outfit))
         {
-            base.DrawPieceLabel(glamour, slot);
+            base.DrawPieceLabel(outfit, slot);
         }
         else
         {
-            var piece = glamour.PieceFor(slot);
+            var piece = outfit.PieceFor(slot);
             if (piece == Chocobo.ReadWornBarding().PieceFor(slot))
             {
                 ImGui.TextColored(ImGuiColors.HealerGreen, slot.ToString());
@@ -119,10 +119,10 @@ public sealed class PlatesTab : GlamourTab
         }
     }
 
-    protected override void DrawButtons(Glamour glamour)
+    protected override void DrawButtons(Outfit outfit)
     {
         // A chosen set is shown here too, but only saved plates can be edited.
-        if (this.SavedSettings.TryFindPlate(glamour.Id, out var plate))
+        if (this.SavedSettings.TryFindPlate(outfit.Id, out var plate))
         {
             this.RowCentering.StartRow("buttons");
             this.Editor.DrawRenameButton(plate);

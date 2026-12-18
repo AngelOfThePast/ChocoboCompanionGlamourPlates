@@ -39,9 +39,9 @@ public sealed class SearchBox
         this.Text = string.Empty;
     }
 
-    public bool Matches(Glamour glamour)
+    public bool Matches(Outfit outfit)
     {
-        return glamour.Name.Contains(this.Text.Trim(), StringComparison.OrdinalIgnoreCase);
+        return outfit.Name.Contains(this.Text.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     #endregion

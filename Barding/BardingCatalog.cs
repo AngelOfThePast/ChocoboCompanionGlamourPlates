@@ -18,7 +18,7 @@ public sealed class BardingCatalog
 
     #region Properties
 
-    public List<BardingSet> FullSets { get; } = [];
+    public List<Barding> FullSets { get; } = [];
 
     #endregion
 
@@ -33,13 +33,13 @@ public sealed class BardingCatalog
                                              .OrderBy(b => b.Order))
         {
             var bardingId = (byte)barding.RowId;
-            var bardingSet = new BardingSet(bardingId, barding.Name.ExtractText());
+            var fullSet = new Barding(bardingId, barding.Name.ExtractText());
             foreach (var slot in Enum.GetValues<BardingSlot>().Where(s => this.IconOf(bardingId, s) != 0))
             {
-                bardingSet.Pieces[(int)slot] = bardingId;
+                fullSet.Pieces[(int)slot] = bardingId;
             }
 
-            this.FullSets.Add(bardingSet);
+            this.FullSets.Add(fullSet);
         }
     }
 
@@ -47,7 +47,7 @@ public sealed class BardingCatalog
 
     #region Methods
 
-    public IEnumerable<BardingSet> GetOwnedSets(SetSortOrder sort_order)
+    public IEnumerable<Barding> GetOwnedSets(SetSortOrder sort_order)
     {
         var ownedSets = this.FullSets.Where(s => Chocobo.OwnsAllPieces(s));
         if (sort_order == SetSortOrder.Alphabetical)
