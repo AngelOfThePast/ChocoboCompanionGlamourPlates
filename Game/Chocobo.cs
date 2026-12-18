@@ -1,3 +1,4 @@
+using System.Linq;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 
 namespace ChocoboCompanionGlamourPlates;
@@ -15,19 +16,12 @@ public static unsafe class Chocobo
     public static Outfit ReadWornBarding()
     {
         var worn = UIState.Instance()->Buddy.CompanionInfo.BuddyEquipRowIds;
-        return new Outfit
-        {
-            Head = worn[(int)BardingSlot.Head],
-            Body = worn[(int)BardingSlot.Body],
-            Legs = worn[(int)BardingSlot.Legs],
-        };
+        return new Outfit { Pieces = [.. worn] };
     }
 
     public static bool OwnsAllPieces(Outfit outfit)
     {
-        return Owns(outfit.Head) &&
-               Owns(outfit.Body) &&
-               Owns(outfit.Legs);
+        return outfit.Pieces.All(p => Owns(p));
     }
 
     public static bool Owns(byte barding)

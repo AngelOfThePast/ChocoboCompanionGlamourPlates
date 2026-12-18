@@ -1,4 +1,6 @@
-using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json;
 
 namespace ChocoboCompanionGlamourPlates;
 
@@ -6,9 +8,9 @@ public class Outfit
 {
     #region Properties
 
-    public byte Head { get; set; }
-    public byte Body { get; set; }
-    public byte Legs { get; set; }
+    // Replace keeps loading a saved outfit from adding its pieces after the three empty ones.
+    [JsonProperty(ObjectCreationHandling = ObjectCreationHandling.Replace)]
+    public List<byte> Pieces { get; set; } = [Chocobo.NoBarding, Chocobo.NoBarding, Chocobo.NoBarding];
 
     #endregion
 
@@ -16,31 +18,17 @@ public class Outfit
 
     public byte PieceFor(BardingSlot slot)
     {
-        switch (slot)
-        {
-            case BardingSlot.Head:
-                return this.Head;
-            case BardingSlot.Body:
-                return this.Body;
-            case BardingSlot.Legs:
-                return this.Legs;
-            default:
-                throw new ArgumentOutOfRangeException(nameof(slot));
-        }
+        return this.Pieces[(int)slot];
     }
 
     public bool HasSamePieces(Outfit other)
     {
-        return this.Head == other.Head &&
-               this.Body == other.Body &&
-               this.Legs == other.Legs;
+        return this.Pieces.SequenceEqual(other.Pieces);
     }
 
     public void CopyPiecesFrom(Outfit other)
     {
-        this.Head = other.Head;
-        this.Body = other.Body;
-        this.Legs = other.Legs;
+        this.Pieces = [.. other.Pieces];
     }
 
     #endregion

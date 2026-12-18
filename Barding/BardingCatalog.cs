@@ -34,19 +34,9 @@ public sealed class BardingCatalog
         {
             var bardingId = (byte)barding.RowId;
             var bardingSet = new BardingSet(bardingId, barding.Name.ExtractText());
-            if (barding.IconHead != 0)
+            foreach (var slot in Enum.GetValues<BardingSlot>().Where(s => this.IconOf(bardingId, s) != 0))
             {
-                bardingSet.Head = bardingId;
-            }
-
-            if (barding.IconBody != 0)
-            {
-                bardingSet.Body = bardingId;
-            }
-
-            if (barding.IconLegs != 0)
-            {
-                bardingSet.Legs = bardingId;
+                bardingSet.Pieces[(int)slot] = bardingId;
             }
 
             this.FullSets.Add(bardingSet);
